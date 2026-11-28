@@ -1468,10 +1468,34 @@ def _in_head(root, cdir, patch_path):
             pass
 
 
-def prune_applied(d, root, cdir):
+def _marker_root(res, cdir):
+    """The worktree a marker's patch was applied to - repo_root(run.json cwd), as `_load_result`
+    resolves it - or None when that cannot be told (unreadable run.json, no cwd, not a repo, or a
+    repo outside this common dir)."""
+    try:
+        meta = read_json(Path(res) / "run.json")
+    except (OSError, ValueError):
+        return None
+    cwd = meta.get("cwd") if isinstance(meta, dict) else None
+    if not cwd:
+        return None
+    mroot = repo_root(cwd)
+    if mroot is None:
+        return None
+    try:
+        if common_dir(mroot) != Path(cdir).resolve():
+            return None
+    except LaunchError:
+        return None
+    return mroot
+
+
+def prune_applied(d, cdir):
     """Safety net for a caller that never ran `forget`: drop every applied marker of a run that
     `revert` could not or should not undo - its result folder or patch is gone, or every non-empty
-    patch it applied is already in HEAD (committed). Returns the run ids still protected."""
+    patch it applied is already in HEAD (committed). The record is shared by every linked worktree,
+    so each marker is checked against its own worktree's HEAD (from its run.json cwd); a marker
+    whose worktree cannot be resolved is kept. Returns the run ids still protected."""
     by_run = {}
     for m in d["applied"]:
         by_run.setdefault(m.get("run_id"), []).append(m)
@@ -1483,7 +1507,10 @@ def prune_applied(d, root, cdir):
             res, p = m.get("result"), Path(m.get("patch") or "")
             if not (res and (Path(res) / "run.json").is_file() and p.is_file()):
                 continue
-            if not p.read_bytes().strip() or _in_head(root, cdir, p):
+            if not p.read_bytes().strip():
+                continue
+            mroot = _marker_root(res, cdir)
+            if mroot is not None and _in_head(mroot, cdir, p):
                 continue
             protected.add(rid)
             break
@@ -1651,7 +1678,7 @@ def cmd_cleanup(a):
             n_runs, n_applied = len(d["runs"]), len(d["applied"])
             for k in [k for k, v in d["runs"].items() if not pid_alive(v.get("pid"), v.get("pid_start_time"))]:
                 d["runs"].pop(k, None)
-            protected |= prune_applied(d, Path(r), cdir)
+            protected |= prune_applied(d, cdir)
             out["pruned_markers"] += n_applied - len(d["applied"])
             if len(d["runs"]) != n_runs or len(d["applied"]) != n_applied:
                 runs_save(cdir, d)
