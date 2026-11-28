@@ -23,7 +23,11 @@ Commands (each prints JSON, except `resolve --floor` and the run path line):
                                           stdout line); exit 0 only on status complete
   batch   --jobs FILE --parallel N        several runs (N <= 8) -> JSON array
   apply   --group NAME RESULT             apply one --split group of a finished run
-  revert  RESULT                          reverse every applied group of a run
+  checkpoint RESULT                       after an apply, before the caller runs commands
+                                          (sync, codegen, format): save the run's --allow
+                                          paths' bytes so `revert` can undo that output
+  revert  RESULT                          restore the run's checkpoints (if any), then
+                                          reverse every applied group of a run
   forget  (RESULT | --run-id ID [--cwd D]) drop a run's applied markers once its change
                                           is committed (or kept on purpose)
   cleanup [--run-ids ID ...]              remove leftovers of dead launchers (a result
@@ -1050,7 +1054,8 @@ def cmd_run(a):
             "skill": a.skill, "worktree": None, "diff_path": None, "patches": {}, "changed_paths": [],
             "out_of_scope": [], "applied": [], "usage": {"input_tokens": None, "output_tokens": None,
                                                          "cost_usd": None},
-            "started_at": now_iso(), "argv": None, "launcher_version": LAUNCHER_VERSION}
+            "started_at": now_iso(), "argv": None, "launcher_version": LAUNCHER_VERSION,
+            "allow": a.allow or []}
 
     def save():
         write_json(result / "run.json", meta)
@@ -1377,6 +1382,151 @@ def cmd_apply(a):
     return 0
 
 
+def _norm_rule(rule):
+    rule = rule.replace("\\", "/")
+    return rule[2:] if rule.startswith("./") else rule
+
+
+def _allow_paths(root, rules):
+    """Paths under a run's --allow rules: tracked + untracked-not-ignored paths that match a rule,
+    plus each concrete (non-prefix, non-glob) rule path that is absent and not ignored. Ignored
+    files are never in the set."""
+    root = str(root)
+    _, cached, _ = git(["ls-files", "-z", "--cached"], root)
+    _, others, _ = git(["ls-files", "-z", "--others", "--exclude-standard"], root)
+    found = set(p for p in (cached + others).decode("utf-8", "surrogateescape").split("\0") if p)
+    out = set(p for p in found if any(rule_match(p, r) for r in rules))
+    for r in rules:
+        r = _norm_rule(r)
+        if not r or r.endswith("/") or any(ch in r for ch in "*?[") or r in out:
+            continue
+        if not os.path.lexists(os.path.join(root, r)):
+            rc, _, _ = git(["check-ignore", "-q", "--no-index", "--", r], root, check=False)
+            if rc != 0:   # 1 = not ignored
+                out.add(r)
+    return out
+
+
+def _claims(d, run_id):
+    """Paths and rules other runs currently claim: every other run's applied marker's
+    changed_paths (from its run.json) and every other live run's --allow."""
+    paths, rules = set(), []
+    for m in d.get("applied", []):
+        if m.get("run_id") == run_id:
+            continue
+        try:
+            om = read_json(Path(m.get("result") or "") / "run.json")
+            paths.update(om.get("changed_paths") or [])
+        except (OSError, ValueError, AttributeError):
+            pass
+    for rid, r in d.get("runs", {}).items():
+        if rid != run_id and pid_alive(r.get("pid"), r.get("pid_start_time")):
+            rules.extend(r.get("allow") or [])
+    return lambda p: p in paths or any(rule_match(p, r) for r in rules)
+
+
+def _restore_checkpoint(root, cdir, d, run_id, cp_dir):
+    """Put this run's --allow paths back to the bytes saved in cp_dir (paths created after the
+    checkpoint are deleted). Never reads HEAD; never writes a path outside the saved rules or a
+    path another run claims. Returns (restored, skipped)."""
+    man = read_json(Path(cp_dir) / "manifest.json")
+    files, rules, saved_skips = man.get("files", {}), man.get("rules", []), set(man.get("skipped", []))
+    claimed = _claims(d, run_id)
+    cand = _allow_paths(root, rules) | set(files)
+    restored, skipped = [], set(p for p in saved_skips if p in cand)
+    pre = tree_state(root)
+    for p in sorted(cand - saved_skips):
+        if claimed(p):
+            skipped.add(p)
+            continue
+        dst = os.path.join(str(root), p)
+        want = files.get(p, "missing")
+        have = file_hash(dst)
+        if have == want:
+            continue
+        if have == "dir":
+            skipped.add(p)
+            continue
+        if os.path.lexists(dst):
+            os.unlink(dst)
+        if want != "missing":
+            src = os.path.join(str(cp_dir), "files", p)
+            os.makedirs(os.path.dirname(dst) or str(root), exist_ok=True)
+            if os.path.islink(src):
+                os.symlink(os.readlink(src), dst)
+            else:
+                shutil.copyfile(src, dst)
+                shutil.copymode(src, dst)
+        restored.append(p)
+    if restored:
+        fold_in(d, pre, tree_state(root))
+    return restored, sorted(skipped)
+
+
+def cmd_checkpoint(a):
+    """Save the post-apply bytes of this run's --allow paths, so `revert` can undo whatever the
+    caller's commands (sync, codegen, format) changed there before it reverses the patch."""
+    rdir, meta, root, cdir = _load_result(a.result)
+    out = {"result": str(rdir), "status": None, "reason": None}
+    applied = meta.get("applied") or []
+    if not meta.get("allow"):
+        out.update(status="no-checkpoint", reason="run.json records no --allow (older launcher or read run)")
+        print(jdump(out))
+        return 0
+    if not applied:
+        out.update(status="no-checkpoint", reason="nothing applied")
+        print(jdump(out))
+        return 0
+    group = applied[-1].get("group")
+    cps = meta.setdefault("checkpoints", [])
+    if any(c.get("after_group") == group for c in cps):
+        out.update(status="exists", reason="group %s already has a checkpoint" % group)
+        print(jdump(out))
+        return 0
+    lock = RepoLock(cdir, meta["run_id"] + "-checkpoint", lambda m: eprint(m))
+    if not lock.acquire():
+        out.update(status="lock-timeout")
+        print(jdump(out))
+        return 1
+    try:
+        d = runs_load(cdir)
+        claimed = _claims(d, meta["run_id"])
+        cp_dir = rdir / ("checkpoint-%d" % (len(cps) + 1))
+        if cp_dir.exists():
+            shutil.rmtree(str(cp_dir))
+        fdir = cp_dir / "files"
+        fdir.mkdir(parents=True)
+        files, skipped = {}, []
+        for p in sorted(_allow_paths(root, meta["allow"])):
+            if claimed(p):
+                skipped.append(p)
+                continue
+            src = os.path.join(str(root), p)
+            h = file_hash(src)
+            if h == "dir":
+                skipped.append(p)
+                continue
+            files[p] = h
+            if h == "missing":
+                continue
+            dst = fdir / p
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            if os.path.islink(src):
+                os.symlink(os.readlink(src), str(dst))
+            else:
+                shutil.copyfile(src, str(dst))
+                shutil.copymode(src, str(dst))
+        write_json(cp_dir / "manifest.json", {"files": files, "after_group": group, "rules": meta["allow"],
+                                              "skipped": skipped, "at": now_iso()})
+        cps.append({"dir": str(cp_dir), "after_group": group, "skipped": skipped})
+        write_json(rdir / "run.json", meta)
+        out.update(status="checkpointed", dir=str(cp_dir), after_group=group, paths=len(files), skipped=skipped)
+    finally:
+        lock.release()
+    print(jdump(out))
+    return 0
+
+
 def cmd_revert(a):
     rdir, meta, root, cdir = _load_result(a.result)
     applied = list(meta.get("applied", []))
@@ -1392,7 +1542,13 @@ def cmd_revert(a):
         return 1
     try:
         d = runs_load(cdir)
+        cps = meta.get("checkpoints") or []
         for marker in reversed(applied):
+            for cp in reversed([c for c in cps if c.get("after_group") == marker["group"]]):
+                restored, skipped = _restore_checkpoint(root, cdir, d, meta["run_id"], cp["dir"])
+                out.setdefault("restored", []).extend(p_ for p_ in restored if p_ not in out["restored"])
+                out.setdefault("restore_skipped", []).extend(p_ for p_ in skipped
+                                                             if p_ not in out["restore_skipped"])
             p = Path(marker["patch"])
             if not marker.get("empty") and p.read_bytes().strip():
                 rc, _, err = git(["apply", "-R", "--check", "--binary", str(p)], str(root), check=False)
@@ -1405,6 +1561,12 @@ def cmd_revert(a):
             d["applied"] = [m for m in d["applied"]
                             if not (m.get("run_id") == marker["run_id"] and m.get("group") == marker["group"])]
             meta["applied"] = [m for m in meta["applied"] if m.get("group") != marker["group"]]
+            done = [c for c in cps if c.get("after_group") == marker["group"]]
+            if done:
+                cps = [c for c in cps if c.get("after_group") != marker["group"]]
+                meta["checkpoints"] = cps
+                for c in done:
+                    shutil.rmtree(c["dir"], ignore_errors=True)
             out["reverted"].append(marker["group"])
         runs_save(cdir, d)
         write_json(rdir / "run.json", meta)
@@ -1777,6 +1939,9 @@ def main(argv=None):
     p.add_argument("--group", required=True)
     p.add_argument("result")
 
+    p = sub.add_parser("checkpoint")
+    p.add_argument("result")
+
     p = sub.add_parser("revert")
     p.add_argument("result")
 
@@ -1830,6 +1995,8 @@ def main(argv=None):
             return cmd_batch(a)
         if a.cmd == "apply":
             return cmd_apply(a)
+        if a.cmd == "checkpoint":
+            return cmd_checkpoint(a)
         if a.cmd == "revert":
             return cmd_revert(a)
         if a.cmd == "forget":
