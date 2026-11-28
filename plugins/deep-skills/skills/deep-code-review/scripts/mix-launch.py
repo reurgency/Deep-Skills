@@ -1407,12 +1407,26 @@ def _allow_paths(root, rules):
     return out
 
 
-def _claims(d, run_id):
-    """Paths and rules other runs currently claim: every other run's applied marker's
-    changed_paths (from its run.json) and every other live run's --allow."""
+def _claims(d, run_id, root, cdir):
+    """Paths and rules other runs currently claim in this run's worktree: every other run's
+    applied marker's changed_paths (from its run.json) and every other live run's --allow. The
+    record is shared by every linked worktree, so a claim made in another worktree is ignored; a
+    claim whose worktree cannot be told still counts."""
+    me = Path(root).resolve()
+
+    def elsewhere(res):
+        wt = _marker_root(res, cdir) if res else None
+        if wt is None and res:
+            try:
+                repo = read_json(Path(res) / MARKER).get("repo")
+                wt = Path(repo).resolve() if repo else None
+            except (OSError, ValueError, AttributeError, TypeError):
+                wt = None
+        return wt is not None and wt != me
+
     paths, rules = set(), []
     for m in d.get("applied", []):
-        if m.get("run_id") == run_id:
+        if m.get("run_id") == run_id or elsewhere(m.get("result")):
             continue
         try:
             om = read_json(Path(m.get("result") or "") / "run.json")
@@ -1420,7 +1434,8 @@ def _claims(d, run_id):
         except (OSError, ValueError, AttributeError):
             pass
     for rid, r in d.get("runs", {}).items():
-        if rid != run_id and pid_alive(r.get("pid"), r.get("pid_start_time")):
+        if (rid != run_id and pid_alive(r.get("pid"), r.get("pid_start_time"))
+                and not elsewhere(r.get("result"))):
             rules.extend(r.get("allow") or [])
     return lambda p: p in paths or any(rule_match(p, r) for r in rules)
 
@@ -1431,7 +1446,7 @@ def _restore_checkpoint(root, cdir, d, run_id, cp_dir):
     path another run claims. Returns (restored, skipped)."""
     man = read_json(Path(cp_dir) / "manifest.json")
     files, rules, saved_skips = man.get("files", {}), man.get("rules", []), set(man.get("skipped", []))
-    claimed = _claims(d, run_id)
+    claimed = _claims(d, run_id, root, cdir)
     cand = _allow_paths(root, rules) | set(files)
     restored, skipped = [], set(p for p in saved_skips if p in cand)
     pre = tree_state(root)
@@ -1490,7 +1505,7 @@ def cmd_checkpoint(a):
         return 1
     try:
         d = runs_load(cdir)
-        claimed = _claims(d, meta["run_id"])
+        claimed = _claims(d, meta["run_id"], root, cdir)
         cp_dir = rdir / ("checkpoint-%d" % (len(cps) + 1))
         if cp_dir.exists():
             shutil.rmtree(str(cp_dir))
