@@ -11,7 +11,8 @@
 #             (deep-code-review's); missing or differing copy -> FAIL. Never fixes.
 #             Also validates model-map.json (canonical + .deep-skills/model-map.json,
 #             or $MODEL_MAP_OVERRIDE): ladder incl. latest:<line> floors, stages,
-#             the mix block and the reviews rule.
+#             the mix block and the reviews rule. The override is merged by the
+#             canonical scripts/mix-launch.py merge (the one merge implementation).
 #   --sync    copy canonical over every expected copy (creating missing ones),
 #             then run --shared.
 #   --stale   grep the repo for stale tier words / model ids (see STALE_PATTERNS).
@@ -39,6 +40,7 @@ SHARED_FILES=(
   references/host-affordances.md
   references/artifact-structure.md
   scripts/load-active-cards.sh
+  scripts/mix-launch.py
 )
 # MODEL_MAP_OVERRIDE (maintainers only) points the validator at a scratch override
 # file, for probing the override rules without touching the repo's own override.
@@ -84,10 +86,10 @@ validate_model_map() {
     return
   fi
   local out rc
-  out="$(python3 -I - "$canon" "$OVERRIDE" <<'PY'
-import json, re, sys, os
+  out="$(python3 -I - "$canon" "$OVERRIDE" "$CANON_DIR/scripts/mix-launch.py" <<'PY'
+import json, re, subprocess, sys, os
 
-canon_path, override_path = sys.argv[1], sys.argv[2]
+canon_path, override_path, launcher = sys.argv[1], sys.argv[2], sys.argv[3]
 TIERS = ["smartest", "smarter", "smart"]          # strongest first
 RANK = {t: i for i, t in enumerate(TIERS)}        # lower = stronger
 STAGES = ["plan", "plan-review", "implement", "code-review", "bugfix", "docs"]
@@ -328,8 +330,17 @@ checked = [canon_path]
 if os.path.exists(override_path):
     ov = load(override_path)
     if ov is not None:
-        merged = dict(canon_phases)
-        merged.update(phases_of(ov))
+        # One merge implementation: mix-launch.py merge (model-map.md, Repo override).
+        merged = None
+        p = subprocess.run([sys.executable, "-I", launcher, "merge", "--shipped", canon_path,
+                            "--override", override_path], capture_output=True, text=True)
+        if p.returncode == 0:
+            try:
+                merged = phases_of(json.loads(p.stdout))
+            except ValueError:
+                merged = None
+        if merged is None:
+            errors.append(f"{override_path}: mix-launch.py merge failed: {(p.stderr or p.stdout).strip()[:300]}")
         check(ov, override_path, utility, lines, complete=False, merged_phases=merged)
     checked.append(override_path)
 

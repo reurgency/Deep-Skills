@@ -35,6 +35,10 @@ Notify sparingly regardless of mechanism: blockers, user-requested checkpoints (
 
 - Use the host's equivalent where exposed (a project/host worktree command such as `/create_worktree` - else plain `git worktree`; browser tooling; bypass-permissions mode); **else omit** the optional affordance and proceed with the portable path. None of these gate a skill's core output.
 
+## Model mix (helpers on another model family)
+
+`--mix` (`references/model-map.md` § Mix) needs three things on the host: a **shell**, **Python 3**, and the other family's command-line program installed and logged in (`codex`, `claude` or `grok`). The skill runs its own **`scripts/mix-launch.py`** with the first interpreter that exists - `python3`, then `python`, then `py -3` - always as `<interp> scripts/mix-launch.py <command> …`, never by shebang. No shell or no Python 3 → mix can't run on this host: the helpers use your current family with the standard missing-CLI warning (model-map.md § Mix), and the vendor line says why: "Helpers stay on Claude - this assistant can't run scripts/mix-launch.py (no shell or Python 3)." A run without mix never needs the launcher.
+
 ## Attribution trailer
 
 Commit trailers use a host-aware agent identity:
