@@ -10,7 +10,7 @@ plan → plan-review → implement → code-review → bugfix → docs — with 
 (`yolo` / `poc` / `mvp` / `prod`) selecting, as data, which stages run, how interactive planning
 is, what auto-triage accepts, and how many review→fix rounds the loop may take. It is a
 **thin conductor**: it sequences and verifies; it never writes plans, source, reviews, or docs
-itself. It requires the deep-skills plugin **≥ 0.3.0** (verified at launch); the six core skills
+itself. It requires the deep-skills plugin **≥ 0.4.0** (verified at launch); the six core skills
 never require it back.
 
 ---
@@ -79,13 +79,15 @@ model map as every deep-skills skill (`references/model-map.json` for the models
 `references/model-map.md` for the rules), with three levels pinned to specific models — they
 don't shift with the model you happen to be chatting in:
 
-| Level | Claude | GPT |
-|---|---|---|
-| **smartest** | Fable 5.2 (then Fable 5) | GPT-6.2 Astra (then GPT-6 Astra, GPT-5.6 Sol) |
-| **smarter** | Opus 5.5 (then Opus 5) | GPT-6.2 Sol (then GPT-6 Sol, GPT-5.6 Terra) |
-| **smart** | Sonnet 5.5 (then Sonnet 5) | GPT-6.2 Terra (then GPT-6.1 Terra) |
+| Level | Claude | GPT | Grok |
+|---|---|---|---|
+| **smartest** | Fable 5.2 (then Fable 5) | GPT-6.2 Astra (then GPT-6 Astra, GPT-5.6 Sol) | Grok 4.7 |
+| **smarter** | Opus 5.5 (then Opus 5) | GPT-6.2 Sol (then GPT-6 Sol, GPT-5.6 Terra) | Grok 4.7 |
+| **smart** | Sonnet 5.5 (then Sonnet 5) | GPT-6.2 Terra (then GPT-6.1 Terra) | Grok 4.7 |
 
-A run stays in your session's model family. Smart is the floor — small models (Haiku,
+Without `--mix`, a run uses your session's model family; Grok runs only as a mix family. Each
+list starts with the newest model of its line your account has (`latest`), never below the
+pinned model shown. Smart is the floor — small models (Haiku,
 GPT Luna/mini/nano) never run. What each stage runs on, by `--max` (Claude models shown):
 
 | Stage | `--max=smartest` | `--max=smarter` | `--max=smart` |
@@ -121,6 +123,21 @@ smartest:
 {"stages":{"smartest":{"docs":"smarter"}}}
 ```
 
+**Mix is a third axis: which family runs each stage's helpers.** `--mix=gpt` (in a Claude
+session) puts the helpers of plan review, code review and docs on GPT, through the `codex`
+command-line program; plan, implement and bug fix stay on Claude. `--mix=multi` rotates all
+three families: plan Claude, plan review GPT, implement Grok, code review Claude, bug fix GPT,
+docs Grok. Each stage's **lead** always stays on your session's model — only helpers flip.
+
+**Why another family reviews.** The series rests on independent review. A second instance of
+the same model tends to share the author's blind spots; a model from another vendor shares
+fewer. So under mix, **both reviews always run on a different family than the stage they
+review** — the shipped tables guarantee it, and an override that breaks it is refused at launch.
+If the other family's CLI is missing, its helpers run on your session's family and the card says
+so plainly ("Code review ran on Claude, the same family that implemented - GPT wasn't
+available"). Mix is off unless you ask, and every mixed run tells you which vendor gets your
+code before anything runs.
+
 ---
 
 ## Curriculum
@@ -145,7 +162,7 @@ At launch the conductor: checks for a prior `pipeline.md` (re-entry — Module 8
 and/or `--max` are missing, asks them as **one batched question set** (rigor recommends mvp;
 max recommends your current model's level, each choice previewing the model every stage would
 run on) → resolves each stage's model (`--dry-run` stops here) → runs the **version handshake**
-(deep-skills ≥ 0.3.0; refuses politely when absent/below; a version-less dev install passes
+(deep-skills ≥ 0.4.0; refuses politely when absent/below; a version-less dev install passes
 with a logged warning) → derives the effort name → shows the **launch card**:
 
 ```
@@ -161,8 +178,18 @@ Docs: smart - Sonnet 5.5
 ```
 
 …plus at most one warning line (e.g. your model is below the planning level, or the host runs
-every step in your session). **At mvp/prod the card waits for one answer:** Launch (also
-confirms the effort name) · Change rigor or max · Edit goal or name · Cancel — nothing is
+every step in your session). With `--mix=gpt`, the card gains a vendor line and a helper model
+on each flipped stage:
+
+```
+Helpers on GPT: plan review, code review, docs - their code and diffs go to OpenAI
+Plan review: smarter - claude-opus-5-5 · helpers GPT gpt-6.1-sol
+Code review (+ triage, re-reviews): smarter - claude-opus-5-5 · helpers GPT gpt-6.1-sol
+Docs: smart - claude-sonnet-5-5 · helpers GPT gpt-6.1-terra
+```
+
+**At mvp/prod the card waits for one answer:** Launch (also
+confirms the effort name) · Change rigor, max or mix · Edit goal or name · Cancel — nothing is
 written to disk before Launch, so cancelling is always clean. **At yolo/poc it prints and goes.**
 The card replaces deep-plan's own goal-confirmation question — deep-goal passes `--confirmed`
 so you aren't asked twice. **`--dry-run` prints the resolved pipeline, with the model each stage
@@ -257,6 +284,7 @@ Every flag is **natural-language-first** — the plain-language trigger is the p
 | *(goal argument)* | *"run deep-goal on \<feature\>"* | The feature/goal to take through the pipeline. |
 | `--rigor=<level>` | *"at mvp rigor"*, *"yolo it"* | Select the rigor level. Omitted → asked before launch, together with `--max` if that's missing too (recommends mvp). |
 | `--max=<smartest\|smarter\|smart>` | *"use the smartest models"*, *"keep it to smarter models"*, *"max smart"* | The highest model level any stage may use. With smartest: planning, plan review and code review on Fable 5.2, building and bug fixing on Opus 5.5, docs on Sonnet 5.5. Omitted → asked (recommends your current model's level). The phrase must name a level. |
+| `--mix=<claude\|gpt\|grok\|multi\|off>` | *"mix in GPT"*, *"use all three model families"*, *"don't mix"* | Run some stages' helpers on another model family (needs that family's CLI installed and logged in). Off unless you ask; never asked at launch — the card's Change option sets it. |
 | `--from-plan[=<path>]` | *"continue from my plan"* | Adopt a plan you already made with `/deep-plan` instead of planning again; starts at plan review (mvp/prod) or implement (yolo/poc). |
 | `--dry-run` | *"preview the run"*, *"what would a prod run do"* | Print the resolved pipeline — each stage with the model it would run on — plus cost bands, and stop. Dispatches nothing; exempt from the version handshake. |
 | `--budget=<band>` | *"cap spend at ~500k tokens"* | Soft token ceiling, checked between stages; crossing pauses + notifies; resume continues. |
@@ -265,7 +293,7 @@ Every flag is **natural-language-first** — the plain-language trigger is the p
 
 The conductor also *dispatches* core flags you already know (`deep-plan --autonomous
 --effort=<slug> --columbo --rounds=<n> --confirmed`, `deep-code-review --triage
---auto-accept-min=<sev>`, and `--max=<level>` on every stage)
+--auto-accept-min=<sev>`, and `--max=<level>` plus `--mix=<family|off>` on every stage)
 — those are free-tier deep-skills features, documented on their own skill pages.
 
 ---
@@ -355,11 +383,12 @@ the [Deep-Learn overview](README.md#deep-learn--the-self-improving-directive-loo
 | State | `pipeline.md` — every boundary; kill + re-invoke = resume |
 | Interactivity | Planning window only; then gates and budget pauses, nothing else waits |
 | Model allocation | Three fixed levels — smartest (Fable 5.2), smarter (Opus 5.5), smart (Sonnet 5.5); `--max` picks each stage's model (with smartest: plan/plan review/code review Fable 5.2, implement/bug fix Opus 5.5, docs Sonnet 5.5); default = your current model's level; interactive planning runs in your session |
-| Launch card | Goal, effort, rigor, max, the model per stage, ≤ 1 warning; waits for Launch at mvp/prod, prints and goes at yolo/poc |
+| Mix | `--mix` puts some stages' helpers on another family (Claude / GPT / Grok); stage leads stay on your session; both reviews always differ from the stage they review |
+| Launch card | Goal, effort, rigor, max, the model per stage, the helper family + vendor line under mix, ≤ 1 warning; waits for Launch at mvp/prod, prints and goes at yolo/poc |
 | Continue from a plan | `--from-plan` / *"continue from my plan"* — adopts your `/deep-plan` plan, starts at plan review (mvp/prod) or implement (yolo/poc) |
 | Advance test | Artifact at canonical path AND manifest line flipped (round-aware in the loop) |
 | Hard rules | Never writes code/plans/reviews/docs; read-only on stage lines; artifacts are the only inter-stage channel; refuses at launch, never mid-run |
-| Requires | deep-skills ≥ 0.3.0 (verified at launch); the core skills never require deep-goal |
+| Requires | deep-skills ≥ 0.4.0 (verified at launch); the core skills never require deep-goal |
 | Hosts | Claude Code = verified floor; others inline-sequential — [`plugins/deep-goal/HOSTS.md`](../../plugins/deep-goal/HOSTS.md) |
 
 ⬅ Back to the [Training Program](README.md) — or run the six-skill capstone by hand first;

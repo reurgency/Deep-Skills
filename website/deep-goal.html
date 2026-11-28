@@ -210,10 +210,15 @@
           <h3>Continue from your plan</h3>
           <p>&ldquo;Continue from my plan&rdquo; - adopt a plan you already made with <code>/deep-plan</code> instead of planning again. An interactive <code>/deep-plan</code> offers this hand-off when it finishes.</p>
         </div>
+        <div class="card reveal">
+          <span class="cmd">--mix=&lt;family&gt;</span>
+          <h3>Mix in another family</h3>
+          <p>&ldquo;Mix in GPT&rdquo; - some stages' helpers run on another vendor's models, so both reviews come from a different family than the work they check. <code>multi</code> rotates Claude, GPT and Grok. Off unless you ask. <a href="deep-goal-models.html#mix">Which stages flip &rarr;</a></p>
+        </div>
       </div>
       <div class="callout reveal" style="margin-top:26px">
         <span class="callout-icon" aria-hidden="true">&#128203;</span>
-        <p><b>You see the run before it starts.</b> A launch card shows the goal, effort name, rigor, model level, the model each stage will run on, and at most one warning line. At mvp/prod it waits for <b>Launch</b> - or change rigor or level, edit the goal or name, or cancel with nothing written. At yolo/poc it prints and goes.</p>
+        <p><b>You see the run before it starts.</b> A launch card shows the goal, effort name, rigor, model level, the model each stage will run on, which family runs its helpers, and at most one warning line. With mix on, one more line says which vendor gets your code. At mvp/prod it waits for <b>Launch</b> - or change rigor, level or mix, edit the goal or name, or cancel with nothing written. At yolo/poc it prints and goes.</p>
       </div>
       <div class="callout reveal" style="margin-top:26px">
         <span class="callout-icon" aria-hidden="true">&#128172;</span>
@@ -262,7 +267,7 @@
       <div class="section-head reveal">
         <p class="kicker">Getting it</p>
         <h2>Free, and bundled with Deep Skills</h2>
-        <p>deep-goal ships free in the same marketplace. It requires the Deep Skills plugin (v0.3.0 or newer) installed alongside - it verifies this at launch and declines politely if it's missing.</p>
+        <p>deep-goal ships free in the same marketplace. It requires the Deep Skills plugin (v0.4.0 or newer) installed alongside - it verifies this at launch and declines politely if it's missing.</p>
       </div>
       <div class="cmd-stack reveal">
         <div class="cmdline">

@@ -109,7 +109,7 @@
       <div class="section-head reveal">
         <p class="kicker">The levels</p>
         <h2>Smartest, smarter, smart</h2>
-        <p>Each level names a current model and the previous one to fall back to. A run stays in your session's model family - a Claude session uses the Claude column, a GPT session the GPT column.</p>
+        <p>Each level names a current model and the previous one to fall back to. Without <code>--mix</code>, a run uses your session's model family - a Claude session uses the Claude column, a GPT session the GPT column. Grok runs only when you <a href="#mix">mix it in</a>.</p>
       </div>
       <div class="table-scroll reveal" tabindex="0" role="region" aria-label="The three model levels">
         <table class="matrix">
@@ -118,16 +118,17 @@
               <th scope="col">Level</th>
               <th scope="col">Claude</th>
               <th scope="col">GPT</th>
+              <th scope="col">Grok</th>
             </tr>
           </thead>
           <tbody>
-            <tr><th scope="row">smartest</th><td><b>Fable 5.2</b> <span class="faint">(then Fable 5)</span></td><td><b>GPT-6.2 Astra</b> <span class="faint">(then GPT-6 Astra, GPT-5.6 Sol)</span></td></tr>
-            <tr><th scope="row">smarter</th><td><b>Opus 5.5</b> <span class="faint">(then Opus 5)</span></td><td><b>GPT-6.2 Sol</b> <span class="faint">(then GPT-6 Sol, GPT-5.6 Terra)</span></td></tr>
-            <tr><th scope="row">smart</th><td><b>Sonnet 5.5</b> <span class="faint">(then Sonnet 5)</span></td><td><b>GPT-6.2 Terra</b> <span class="faint">(then GPT-6.1 Terra)</span></td></tr>
+            <tr><th scope="row">smartest</th><td><b>Fable 5.2</b> <span class="faint">(then Fable 5)</span></td><td><b>GPT-6.2 Astra</b> <span class="faint">(then GPT-6 Astra, GPT-5.6 Sol)</span></td><td><b>Grok 4.7</b></td></tr>
+            <tr><th scope="row">smarter</th><td><b>Opus 5.5</b> <span class="faint">(then Opus 5)</span></td><td><b>GPT-6.2 Sol</b> <span class="faint">(then GPT-6 Sol, GPT-5.6 Terra)</span></td><td><b>Grok 4.7</b></td></tr>
+            <tr><th scope="row">smart</th><td><b>Sonnet 5.5</b> <span class="faint">(then Sonnet 5)</span></td><td><b>GPT-6.2 Terra</b> <span class="faint">(then GPT-6.1 Terra)</span></td><td><b>Grok 4.7</b></td></tr>
           </tbody>
         </table>
       </div>
-      <p class="fn reveal">Smart is the lowest level any agent uses - small models (Haiku, GPT Luna/mini/nano) never run, because every job in the pipeline is reasoning work. On GPT, the 6.2 models are used where your account has them; otherwise the next model listed. The exact IDs live in the skills' shared model map.</p>
+      <p class="fn reveal">Smart is the lowest level any agent uses - small models (Haiku, GPT Luna/mini/nano) never run, because every job in the pipeline is reasoning work. On GPT, the 6.2 models are used where your account has them; otherwise the next model listed. Each list also starts with <b>the newest model of its line</b> your account has, never below the model shown - so a new release needs no update. That holds with or without mix, so a Codex user may get a newer GPT model than before. The exact IDs live in the skills' shared model map.</p>
     </div>
   </section>
 
@@ -188,6 +189,7 @@
         </table>
       </div>
       <p class="fn reveal">Why implement and bug fix stay on Opus 5.5 even at smartest: the builder follows a plan (or a diagnosis) the smartest model already wrote and reviewed. Docs describe code that already exists, so Sonnet 5.5 is enough at every level.</p>
+      <p class="fn reveal"><b>With mix on,</b> the level stays the same but some stages' helpers switch family. With <code>--mix=gpt</code> at smartest, code review's helpers run on GPT-6 Astra (or GPT-6.2 Astra where your account has it) while the stage's lead stays on Fable 5.2. The card shows both, e.g. <i>Code review: smartest - Fable 5.2 &middot; helpers GPT gpt-6-astra</i>. See <a href="#mix">which stages flip</a>.</p>
     </div>
   </section>
 
@@ -233,8 +235,56 @@
     </div>
   </section>
 
+  <!-- ===== mix in another family ===== -->
+  <section id="mix">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="kicker">Mix in another family</p>
+        <h2>Reviews from another vendor's models</h2>
+        <p>Add <code>--mix=gpt</code> (or <code>claude</code>, <code>grok</code>) - or say <i>&ldquo;mix in GPT&rdquo;</i> - and some stages' <b>helpers</b> run on that family, at the same level, through its command-line program. Each stage's lead stays on your session's model. A reviewer from another vendor shares fewer blind spots with the author, so <b>both reviews always run on a different family than the stage they review.</b> Mix is off unless you ask.</p>
+      </div>
+      <div class="grid cols-2">
+        <div class="table-scroll reveal" tabindex="0" role="region" aria-label="Helper family per stage with --mix=gpt">
+          <table class="matrix">
+            <thead>
+              <tr><th scope="col">Stage</th><th scope="col"><code>--mix=gpt</code> <span class="faint">(Claude session)</span></th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">plan</th><td>Claude</td></tr>
+              <tr><th scope="row">plan review</th><td><b>GPT</b></td></tr>
+              <tr><th scope="row">implement</th><td>Claude</td></tr>
+              <tr><th scope="row">code review</th><td><b>GPT</b></td></tr>
+              <tr><th scope="row">bug fix</th><td>Claude</td></tr>
+              <tr><th scope="row">docs</th><td><b>GPT</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-scroll reveal" tabindex="0" role="region" aria-label="Helper family per stage with --mix=multi">
+          <table class="matrix">
+            <thead>
+              <tr><th scope="col">Stage</th><th scope="col"><code>--mix=multi</code> <span class="faint">(Claude session)</span></th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">plan</th><td>Claude</td></tr>
+              <tr><th scope="row">plan review</th><td><b>GPT</b></td></tr>
+              <tr><th scope="row">implement</th><td><b>Grok</b></td></tr>
+              <tr><th scope="row">code review</th><td>Claude</td></tr>
+              <tr><th scope="row">bug fix</th><td><b>GPT</b></td></tr>
+              <tr><th scope="row">docs</th><td><b>Grok</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="fn reveal">
+        <p><b>Two families take turns</b> with a named family: your session's family, then the other one. <b><code>multi</code></b> rotates all three. Stages a rigor level skips keep their place in the turn order.</p>
+        <p><b>What you need:</b> a shell, Python 3, and the other vendor's CLI installed and logged in - <code>codex</code> for GPT, <code>claude</code> for Claude, <code>grok</code> for Grok (<a href="install.html#mix">install</a>). Missing or logged out, those helpers run on your session's family and the card says so. The run is never refused for it.</p>
+        <p><b>Your code goes to that vendor.</b> The launch card shows where on its own line, e.g. <i>&ldquo;Helpers run on GPT via Codex - code and diffs go to OpenAI.&rdquo;</i> Helpers that edit code work in a temporary copy; only the files their brief names reach your tree, and your session checks and commits. Grok and Windows are untested so far.</p>
+      </div>
+    </div>
+  </section>
+
   <!-- ===== per-rigor breakdown ===== -->
-  <section id="by-rigor">
+  <section id="by-rigor" class="band">
     <div class="wrap">
       <div class="section-head reveal">
         <p class="kicker">Stage &times; rigor</p>
@@ -307,7 +357,7 @@
   </section>
 
   <!-- ===== exceptions ===== -->
-  <section class="band">
+  <section>
     <div class="wrap">
       <div class="section-head reveal">
         <p class="kicker">Two honest exceptions</p>
@@ -329,7 +379,7 @@
   </section>
 
   <!-- ===== customizing ===== -->
-  <section>
+  <section class="band">
     <div class="wrap narrow">
       <div class="section-head reveal">
         <p class="kicker">Make it yours</p>
@@ -338,7 +388,9 @@
       </div>
       <p class="reveal">Example - when you choose <code>--max=smartest</code>, write docs on Opus 5.5 (smarter) instead of Sonnet 5.5:</p>
       <pre class="reveal"><code>{"stages":{"smartest":{"docs":"smarter"}}}</code></pre>
-      <p class="fn reveal">Under <code>ladder</code> you can repin a level to different models; under <code>stages</code> you can move a stage to another level, as long as it doesn't go above the <code>--max</code> it sits under (<code>stages.smart.docs = "smartest"</code> is refused). The helper assignments inside each skill aren't configurable.</p>
+      <p class="reveal">Example - mix in GPT on every run in this repo (a <code>--mix</code> flag still wins):</p>
+      <pre class="reveal"><code>{"mix":{"default":"gpt"}}</code></pre>
+      <p class="fn reveal">Under <code>ladder</code> you can repin a level to different models; under <code>stages</code> you can move a stage to another level, as long as it doesn't go above the <code>--max</code> it sits under (<code>stages.smart.docs = "smartest"</code> is refused). Under <code>mix</code> you can set <code>default</code>, the per-stage <code>phases</code> table (<code>base</code> or <code>mix</code>), and the <code>multi</code> <code>rotation</code>; a table that puts a review on the same family as the stage it reviews is refused. The helper assignments inside each skill aren't configurable.</p>
       <div class="callout reveal">
         <span class="callout-icon" aria-hidden="true">&#128200;</span>
         <p><b>Coming: the Deep Dashboard.</b> A configuration surface to view your active directive cards and edit these model settings without hand-writing JSON. This page describes the defaults it will ship with.</p>

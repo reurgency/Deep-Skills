@@ -1,6 +1,6 @@
 # Hosts & distribution - deep-goal (add-on plugin)
 
-deep-goal is an **add-on plugin** to the deep-skills plugin: one skill body (`skills/deep-goal/SKILL.md` + `references/` + `scripts/` + `templates/`), thin per-host manifests (`.claude-plugin/`, `.codex-plugin/`, `.cursor-plugin/`), never forked per host - the same packaging rules as its sibling (`plugins/deep-skills/HOSTS.md`). It **requires the deep-skills plugin ≥ 0.3.0 installed alongside** on every host; the launch version handshake (`skills/deep-goal/SKILL.md` § Launch) verifies this and refuses politely when it's absent or below minimum. Core never requires deep-goal back - coupling is strictly one-directional.
+deep-goal is an **add-on plugin** to the deep-skills plugin: one skill body (`skills/deep-goal/SKILL.md` + `references/` + `scripts/` + `templates/`), thin per-host manifests (`.claude-plugin/`, `.codex-plugin/`, `.cursor-plugin/`), never forked per host - the same packaging rules as its sibling (`plugins/deep-skills/HOSTS.md`). It **requires the deep-skills plugin ≥ 0.4.0 installed alongside** on every host; the launch version handshake (`skills/deep-goal/SKILL.md` § Launch) verifies this and refuses politely when it's absent or below minimum. Core never requires deep-goal back - coupling is strictly one-directional.
 
 > **The host floor, stated plainly: Claude Code is the designed-and-verified floor.** The conductor's dispatch model - one fresh background subagent per autonomous stage, briefed with a rendered `stage-briefing.md` as its entire prompt - assumes Claude Code's subagent affordances. On **Codex, Cursor, and Copilot** deep-goal degrades to **inline sequential execution** (below): functional, honestly caveated, not yet gate-verified. If your pipeline matters, run it on Claude Code.
 
@@ -19,8 +19,18 @@ The Deep-Learn directive loader (`skills/deep-goal/scripts/load-active-cards.sh`
 | Notifications (halts, gates, budget pauses, completion) | ✓ `PushNotification` | ⚠ `osascript` → bold `ATTENTION:` line | ⚠ same fallback chain | ⚠ same fallback chain |
 | deep-skills discovery for the version handshake | ✓ `~/.claude/plugins/installed_plugins.json` | ⚠ sibling-install check (RE-VERIFY) | ⚠ sibling-install check (RE-VERIFY) | ⚠ checkout-relative (CLI: same as Claude Code) |
 | Artifact writes (`.deep-skills/**`, `pipeline.md`) | ✓ | ✓ | ✓ | ✓ |
+| **Model mix** (`--mix` - helpers on another model family) | ✓ shell + Python 3 + the other CLI | ⚠ same needs; RE-VERIFY | ⚠ same needs; RE-VERIFY | ⚠ CLI: same needs; VS Code editor: only with a shell - RE-VERIFY |
 
 Per-host discovery details live in `skills/deep-goal/references/conductor.md` § 1a. The stages deep-goal dispatches inherit their own host caveats from core - e.g. the fleet skills' single-agent fallback on Copilot/VS Code (`plugins/deep-skills/HOSTS.md` § capability matrix); deep-goal adds no requirement beyond what each core skill already needs on that host.
+
+## Model mix
+
+`--mix=<claude|gpt|grok|multi|off>` (or *"mix in GPT"*, *"use all three model families"*) runs some stages' **helper agents** on another model family. Each **stage lead** always stays on your session's model. deep-goal never asks about mix: the launch card shows a *Helpers on* line and a vendor line, and **Change** can set it.
+
+- **`--mix=gpt`** (Claude session): plan review, code review and docs use GPT helpers; plan, implement and bug fix stay on Claude. Both reviews always run on a different family than the stage they review.
+- **`--mix=multi`**: three families take turns - in a Claude session, plan Claude, plan review GPT, implement Grok, code review Claude, bug fix GPT, docs Grok.
+- **Missing CLI** → those helpers run on your session's family, with one warning on the card. The run is never refused for it.
+- **Requirements, per-OS containment and the untested parts** (Grok, every Windows branch) are in `plugins/deep-skills/HOSTS.md` § Model mix. deep-goal adds nothing beyond what each stage skill needs.
 
 ## Degradation: inline sequential execution (Codex / Cursor / Copilot)
 
@@ -40,7 +50,7 @@ Every install needs **both** plugins from the same store: deep-skills first (or 
 ### Claude Code (reference host - shipped)
 ```
 /plugin marketplace add reurgency/marketplace
-/plugin install deep-skills@reurgency      # if not already installed (≥ 0.3.0)
+/plugin install deep-skills@reurgency      # if not already installed (≥ 0.4.0)
 /plugin install deep-goal@reurgency
 ```
 
@@ -67,4 +77,4 @@ Point `chat.agentSkillsLocations` at **both** `plugins/deep-skills/skills` and `
 
 The core maintainer rules apply verbatim (`plugins/deep-skills/HOSTS.md` § Maintainer rules): one source of truth per skill body, byte-identical shared files, no Claude-only affordance at a call site, frontmatter discipline, M3 gate before committing a host. deep-goal adds one:
 
-6. **deep-goal carries the seventh copy of every series-shared file.** `references/model-map.json`, `references/model-map.md`, `references/host-affordances.md`, `references/artifact-structure.md`, and `scripts/load-active-cards.sh` are each byte-identical to the six core copies. Any canonical edit (made under `plugins/deep-skills/skills/deep-code-review/`) is swept across **all six core copies + deep-goal's copy** and verified with `scripts/check-shared.sh --shared` (repo root; not shipped, maintainers only). deep-goal reads the same model map as the core skills - it has no model data of its own.
+6. **deep-goal carries the seventh copy of every series-shared file.** `references/model-map.json`, `references/model-map.md`, `references/host-affordances.md`, `references/artifact-structure.md`, `scripts/load-active-cards.sh` and `scripts/mix-launch.py` are each byte-identical to the six core copies. Any canonical edit (made under `plugins/deep-skills/skills/deep-code-review/`) is swept across **all six core copies + deep-goal's copy** and verified with `scripts/check-shared.sh --shared` (repo root; not shipped, maintainers only). deep-goal reads the same model map as the core skills - it has no model data of its own.

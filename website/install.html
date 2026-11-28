@@ -339,7 +339,7 @@
       <div class="section-head reveal">
         <p class="kicker">Keeping current</p>
         <h2>Update - and add deep-goal</h2>
-        <p>Already installed? Pull the latest skills and update or add the free <a href="deep-goal.html">deep-goal</a> conductor. deep-goal needs deep-skills &ge; 0.3.0, so update deep-skills first, then update or add deep-goal.</p>
+        <p>Already installed? Pull the latest skills and update or add the free <a href="deep-goal.html">deep-goal</a> conductor. deep-goal 0.4.0 needs deep-skills &ge; 0.4.0, so update deep-skills first, then update or add deep-goal.</p>
       </div>
       <div class="grid cols-2">
         <div class="card reveal">
@@ -385,6 +385,46 @@
           <p>File-based, so updating is a <code>git pull</code> in your checkout - the <code>chat.agentSkillsLocations</code> path already points at it. To add the conductor, include <code>plugins/deep-goal/skills</code> alongside <code>plugins/deep-skills/skills</code>.</p>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- ===== optional CLIs for mix ===== -->
+  <section id="mix">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="kicker">Optional</p>
+        <h2>Mix in another model family</h2>
+        <p>With <code>--mix</code> (or <i>&ldquo;mix in GPT&rdquo;</i>), a skill's helper agents run on another vendor's models through its command-line program. You need a shell, Python 3, and that program installed and logged in. It doesn't need these skills. Skip this if you don't use mix. <a href="deep-goal-models.html#mix">How mix works &rarr;</a></p>
+      </div>
+      <div class="grid cols-3">
+        <div class="card reveal">
+          <span class="cmd">GPT</span>
+          <h3>Codex CLI</h3>
+          <p>Install, then log in with your ChatGPT account.</p>
+          <div class="cmd-stack">
+            <div class="cmdline"><code class="chip">npm install -g @openai/codex</code><button class="copy-btn" type="button" aria-label="Copy command">Copy</button></div>
+            <div class="cmdline"><code class="chip">codex login</code><button class="copy-btn" type="button" aria-label="Copy command">Copy</button></div>
+          </div>
+          <span class="tag">tested with codex-cli 0.162.1</span>
+        </div>
+        <div class="card reveal">
+          <span class="cmd">Claude</span>
+          <h3>Claude Code CLI</h3>
+          <p>For Codex, Cursor or Copilot sessions that want Claude helpers. Install, then log in.</p>
+          <div class="cmd-stack">
+            <div class="cmdline"><code class="chip">npm install -g @anthropic-ai/claude-code</code><button class="copy-btn" type="button" aria-label="Copy command">Copy</button></div>
+            <div class="cmdline"><code class="chip">claude auth login</code><button class="copy-btn" type="button" aria-label="Copy command">Copy</button></div>
+          </div>
+          <span class="tag">tested with Claude Code 2.1.322</span>
+        </div>
+        <div class="card reveal">
+          <span class="cmd">Grok</span>
+          <h3>grok CLI</h3>
+          <p>Install the <code>grok</code> command-line program and log in per xAI's docs. The Grok desktop app is not the CLI.</p>
+          <span class="tag">untested &middot; re-verify against current xAI docs</span>
+        </div>
+      </div>
+      <p class="faint" style="margin-top:16px;font-size:13.5px">Your code, plans and diffs go to that vendor - every mixed run says so in one line first. Missing or logged out, helpers stay on your session's family. Windows paths are untested so far.</p>
     </div>
   </section>
 

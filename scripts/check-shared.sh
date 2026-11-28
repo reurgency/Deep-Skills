@@ -2,7 +2,11 @@
 # check-shared.sh - maintainers only; NOT shipped (no plugin manifest references it).
 #
 # Enforces the series-shared-file rule: every shared reference/script is
-# byte-identical across the six deep-skills skills and deep-goal (7 copies),
+# byte-identical across the six deep-skills skills and deep-goal (7 copies).
+# Six shared files (SHARED_FILES below): references/model-map.json,
+# references/model-map.md, references/host-affordances.md,
+# references/artifact-structure.md, scripts/load-active-cards.sh and
+# scripts/mix-launch.py (commit the launcher with the exec bit). It also
 # validates the model map (shipped + optional repo override), and finds stale
 # model/tier wording left in docs.
 #
@@ -401,6 +405,9 @@ STALE_PATTERNS=(
   'discard and relaunch'
   'resumes at the fix'
   'crash reuses an existing'
+  "stays in your session's model family"
+  "column for its session's model family"
+  'Five shared files'
 )
 TIER_WORD_PATTERNS='"tier-[012]"|tier-[012]:'
 # Stale model-binding wording (pre host-binding); exempt from the alias allowlist.
@@ -475,7 +482,7 @@ case "$mode" in
   --sync)   do_sync; check_shared ;;
   --stale)  check_stale ;;
   --all)    check_shared; check_stale ;;
-  -h|--help) sed -n '2,19p' "$0"; exit 0 ;;
+  -h|--help) sed -n '2,24p' "$0"; exit 0 ;;
   *) echo "unknown mode: $mode (use --shared | --sync | --stale | --all)" >&2; exit 2 ;;
 esac
 

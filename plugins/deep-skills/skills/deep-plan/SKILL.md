@@ -113,7 +113,7 @@ Offer `/columbo` as the final completeness check. Fix anything it surfaces. This
 
 Otherwise, make the offer only when all of these hold (deep-goal is a separate, optional plugin and this skill never requires it):
 - **A `deep-goal` skill is available in this session** - it is listed among the session's available skills. Do not probe install files.
-- **That deep-goal can continue from a plan** - its description or argument-hint, as shown in the session's skill listing, advertises `--from-plan` or a deep-skills requirement of ≥ 0.3.0. Decide from the listing text only, never by reading install files; if you can't tell, treat it as not advertised.
+- **That deep-goal can continue from a plan** - its description or argument-hint, as shown in the session's skill listing, advertises `--from-plan` or a deep-skills requirement of 0.3.0 or newer (≥ 0.3.0, ≥ 0.4.0, …). Decide from the listing text only, never by reading install files; if you can't tell, treat it as not advertised.
 - **The plan is at the default location** - it was written to `.deep-skills/<effort-name>/01-Plan/plan.md`, not to an explicit path override.
 
 When all hold, ask one structured question:
