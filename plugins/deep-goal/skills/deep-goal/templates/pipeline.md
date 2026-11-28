@@ -21,6 +21,7 @@
 > **Rigor:** `<level>` (source: <shipped templates/rigor-map.json | repo override .deep-skills/rigor-map.json>)
 > **Max:** `<smartest | smarter | smart>` (source: <flag | asked | default>) · models from `00-Manifest/model-map.resolved.json` (frozen at launch from <`<shipped model-map.json path>` (deep-skills install | deep-goal fallback) | `<shipped model-map.json path>` + repo override .deep-skills/model-map.json>)
 > **Base:** `<model-id>` (the session deep-goal was launched in; tier <smartest | smarter | smart | below floor - warned>)<; host runs stage leads inline on base>
+> **Mix:** `<off | claude | gpt | grok | multi>` (source: <flag | override | off>)< · helpers on <Family>: <stages> - their code and diffs go to <Vendor>>< · <mix note, e.g. "Codex isn't installed or logged in - plan review and code review will use Claude">> · families frozen in `00-Manifest/model-map.resolved.json` `mix_resolved`<; `off (pre-0.4.0 run)` on a resumed legacy run>
 > **deep-skills:** `<resolved plugin.json path>` · version <x.y.z - handshake pass | unverified (no semver version field - warning logged, capabilities assumed)>
 > **Gates:** <none | before <stage>[, …]> · **Budget:** <none | ~<band> tokens> · **Worktree:** <none | pending (created after planning) | <path> (branch deep-goal/<effort>)>
 
@@ -28,12 +29,14 @@
 
 The resolved level's stages in dispatch order, with the invocation each renders to (`references/conductor.md` § Stage → invocation table - every invocation ends with `--max=<x>`) and the **model** each stage lead runs on (`references/conductor.md` § Model resolution). A `code-review` stage with a `triage` option expands to two dispatches (triage and re-review rounds use the code-review tier).
 
-**Model column - written twice** (contract row 4): at launch it holds the **planned** `<tier>: <model-id>`; when the stage's record leaves `in-flight` (inline stages: on completion, or on resume) the conductor **overwrites** it with the model that actually ran - `<tier>: <id>`, plus ` (fallback from <planned id>)` when the host rejected the planned one. Other renderings: `your session: <id> (inline)` for interactive planning; `your session: <id> (inline-led)` for every stage lead on a host without background agents; `adopted - not run` for a `--from-plan` plan. A later dispatch of the same stage that ran on a different model notes `model: <id>` in its own record's Notes. Re-read on resume, never re-resolved - except a run launched by deep-goal < 0.3.0, whose column is added and resolved once on resume (references/resume-and-report.md § 1.3).
+**Model column - written twice** (contract row 4): at launch it holds the **planned** `<tier>: <model-id>`; when the stage's record leaves `in-flight` (inline stages: on completion, or on resume) the conductor **overwrites** it with the model that actually ran - `<tier>: <id>`, plus ` (fallback from <planned id>)` when the host rejected the planned one. Other renderings: `your session: <id> (inline)` for interactive planning; `your session: <id> (inline-led)` for every stage lead on a host without background agents; `adopted - not run` for a `--from-plan` plan. A later dispatch of the same stage that ran on a different model notes `model: <id>` in its own record's Notes.
 
-| # | Stage | Dispatch | Model | Invocation |
-|---|---|---|---|---|
-| 1 | plan | <inline (interactive) \| subagent (autonomous) \| adopted> | <your session: model-id (inline) \| tier: model-id (autonomous) \| adopted - not run> | `deep-plan <goal> --confirmed <…flags> --max=<x>` + frozen-map clause (inline) \| `deep-plan <goal> --autonomous <…flags> --max=<x>` \| - (adopted) |
-| 2 | <stage> | subagent | <tier: model-id[ (fallback from model-id)]> | `<skill> <…flags> --max=<x>` |
+**Helper family / Helper model columns - also written twice** (contract row 5): at launch the **planned** family and helper model from `mix_resolved` (`conductor.md` § Mix resolution step 5) - `<Family>` + `<tier>: <id>`, or `<Base family> (base)` + `-` when the stage's helpers stay on base, or `-` + `-` for an adopted plan; after the stage, **overwritten from the stage's own report header** (its `Helpers on` + external `Models` entries, notes kept: `via <cli>`, `(latest:<line>)`, `(pinned - codex reports no model)`, `(fallback from <family>: <reason>)`) - the stage skill never writes this file; the conductor copies (`conductor.md` § 3 step 4). The lead's `Model` column always stays on base's family. Re-read on resume, never re-resolved - except a run launched by deep-goal < 0.3.0, whose column is added and resolved once on resume (references/resume-and-report.md § 1.3).
+
+| # | Stage | Dispatch | Model | Helper family | Helper model | Invocation |
+|---|---|---|---|---|---|---|
+| 1 | plan | <inline (interactive) \| subagent (autonomous) \| adopted> | <your session: model-id (inline) \| tier: model-id (autonomous) \| adopted - not run> | <Family \| Base family (base) \| -> | <tier: model-id[ via cli + notes] \| -> | `deep-plan <goal> --confirmed <…flags> --mix=<family\|off> --max=<x>` + frozen-map clause (inline) \| `deep-plan <goal> --autonomous <…flags> --mix=<family\|off> --max=<x>` \| - (adopted) |
+| 2 | <stage> | subagent | <tier: model-id[ (fallback from model-id)]> | <Family[ (fallback from family: reason)] \| Base family (base)> | <tier: model-id[ via cli + notes] \| -> | `<skill> <…flags> --mix=<family[,fallback]\|off> --max=<x>` |
 
 ## Artifact baseline (recorded at launch)
 
@@ -59,7 +62,7 @@ One record per dispatch, in order. **Status:** `pending` → `in-flight` → `co
 | 2 | <stage> | pending | - | - | - | - | - |
 
 - **Advance test** - the conductor's own verification result, e.g. `pass - 01-Plan/plan.md exists`, `pass - summary.md + manifest "03 Implementation: complete"`, `fail - findings.json has open statuses`, `skipped - zero accepted-and-unfixed findings, nothing to fix` (empty-set short-circuit, `references/loop-and-budget.md` § 1.5). Per-stage checks: `references/conductor.md` § 4.
-- **Spend (est)** - heuristic band per `references/rigor-levels.md` § Cost bands (refined by observed usage where the host surfaces it); always an estimate, never presented as measured.
+- **Spend (est)** - heuristic band per `references/rigor-levels.md` § Cost bands (refined by observed usage where the host surfaces it); always an estimate, never presented as measured. A stage whose helpers ran on another family adds its report's external spend: `~<N>k + external <tokens>k (<usd>)`, or `+ external not counted` (`references/loop-and-budget.md` § 2 - tokens only in the running total, dollars displayed, never summed).
 - **Notes** - short facts a resume or report needs: assumption-row count, phases committed, blocked clusters, blocker-report path, re-dispatch note.
 
 ## Blockers
@@ -82,7 +85,7 @@ Every blocker any stage reported, HALT and CONTINUE alike, each with its report 
 
 ## Spend
 
-Running total: <~N tokens est> - sum of completed records' estimates; uncalibrated heuristic (`references/rigor-levels.md` § Cost bands).
+Running total: <~N tokens est> - sum of completed records' estimates plus their external tokens<; external: <tokens> (<usd> - displayed, not summed)><; N stages external not counted>; uncalibrated heuristic (`references/rigor-levels.md` § Cost bands).
 
 **Budget events** *(only on `--budget` runs - boundary checks that changed the run; `references/loop-and-budget.md` § 2)*
 
