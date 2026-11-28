@@ -5,7 +5,7 @@ Anchor-verify is the **stale-map defense** and it is **always on** - never sampl
 ## The model - one fresh verifier per card, exhaustive
 
 - **Fan-out per card:** launch **one fresh adversarial verifier per subsystem card** (tier-1) and per tier-2 ref, **≤8 concurrent** (the same concurrency cap as the survey fleet; cards beyond 8 run in successive batches).
-- **Model: the `stage` tier** (`stages.<max>.docs` in `references/model-map.json` - `smart` under the shipped table; a repo override may move it), resolved per `references/model-map.md` to its full model ID and **set explicitly on every launch** with the host's launch value (`references/model-map.md` § Host binding) - never a host default or a guessed alias, never a small model.
+- **Model: the `stage` tier** (`stages.<max>.docs` in `references/model-map.json` - `smart` under the shipped table; a repo override may move it), resolved per `references/model-map.md` to its full model ID and **set explicitly on every launch** with the host's launch value (`references/model-map.md` § Host binding) - never a host default or a guessed alias, never a small model. On another model family the verifiers launch per `survey.md` § Helper family, with each card/ref and its fact pre-harvest passed as `--input`.
 - **Fresh and read-only:** each verifier is briefed only with its card/ref + codebase access (the brief ending with the model-report line, `references/model-map.md` § Host binding) - never the survey agent's reasoning, never another verifier's output, never an implementation transcript. Its job is to **refute** the anchors, not to trust them.
 - **Exhaustive:** the verifier re-resolves **every** anchor in its card - no sampling, no budget. Symbol grep is cheap, so exhaustiveness is affordable, and the anchoring guarantee ("every claim is anchored or it's fiction") forbids leaving any anchor unchecked.
 
@@ -15,7 +15,7 @@ For each anchor `path:line (symbol)`, the verifier:
 
 1. Greps the `symbol` name in `path`.
 2. **Found within ±5 lines** of the recorded line → `accurate`.
-3. **Found, but the line moved** (benign drift, e.g. code inserted above) → **re-snap** the recorded line to the symbol's current line; the anchor stays `accurate (re-snapped)`. The re-snapped line is written back into the card/`index.json`.
+3. **Found, but the line moved** (benign drift, e.g. code inserted above) → **re-snap** the recorded line to the symbol's current line; the anchor stays `accurate (re-snapped)`. The verifier reports it in its `RESNAPPED` block; the **orchestrator** writes the re-snapped line back into the card/`index.json` - a verifier never edits the map, and an external helper (`survey.md` § Helper family) never writes anything.
 4. **Symbol absent** from the file → the anchor is `drifted`.
 
 (The line tolerance, symbol-primary rule, and textual-landmark fallback are defined in `layering-and-anchors.md`.)

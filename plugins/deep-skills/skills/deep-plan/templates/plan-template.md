@@ -1,7 +1,7 @@
 # <Feature Name>
 
 > **Status:** ready to review · **Risk:** <low|medium|high> · **Mode:** <single-phase|multi-phase> · **Primary file(s):** <path(s)>
-> **Base:** <session model id> · **Max:** <smartest | smarter | smart> · **Models:** <role> <model id>, … <roles actually launched this run, e.g. `explore <id>, breakout <id>, columbo <id>`; inline planning = base; note any access fallback as `<id> (fallback from <id>)`>
+> **Base:** <session model id> · **Max:** <smartest | smarter | smart> · **Helpers on:** <only when mix ≠ off, else omit: the family and whose helpers, e.g. `GPT (planning helpers)`, or `Claude (fallback from GPT: codex not logged in)`> · **Models:** <role> <model id>, … <roles actually launched this run, e.g. `explore <id>, breakout <id>, columbo <id>`; inline planning = base; note any access fallback as `<id> (fallback from <id>)` or `<id> (fallback from <family>: <reason>)`; an external helper as `<role> <id> via <cli>` with its record notes (`(latest:<line>)`, `(pinned - codex reports no model)`), e.g. `explore gpt-6-sol via codex`> · **External spend:** <only when mix ≠ off, else omit: summed launcher usage, e.g. `412k tokens ($3.10)`; `not counted` for helpers with no token counts>
 
 ## Context
 

@@ -36,6 +36,21 @@ Each cluster gets **two agents in sequence**: a **diagnose agent** that confirms
 | adversarial proof agent - every defect sev <5 | `stage` |
 | containment / test runs (when an agent runs them at all) | `two down`, floor `smart` (`references/containment.md`) |
 
+### Helper family (`--mix`) - launch-site rule
+
+This rule covers the **read-only helpers**: the diagnose agent and the static chain-trace proof agent (`references/proof-of-fix.md`). The fix agent is a writer, handled in § Fix agent. Containment and test runs never go to another family (external helpers never build or run tests), and under `--reproduce` the proof agent stays on base too (`references/proof-of-fix.md`). The rules this applies live in `references/model-map.md` § Mix, § Latest entries and § Access fallback step 4b; what the host needs is in `references/host-affordances.md` § Model mix. `<interp>` is the first of `python3` / `python` / `py -3` that exists.
+
+1. **`DEEP_MIX_CHILD` is set → mix is off.** No launcher, no vendor line, no cleanup; every helper launches in-session.
+2. **Resolve the mix value once, at launch** (model-map.md § Mix): the flag, else the merged map's `mix.default`, else off - with that section's same-family rules. A standalone `--mix=multi` uses this skill's `bugfix` place in the rotation. deep-bugfix is not a reviewer: an unavailable family falls straight back to base. Check the family's CLI with `<interp> scripts/mix-launch.py detect --family <f>`.
+3. **Mix ≠ off:** print the vendor line (model-map.md § Mix) before any helper launches, then run `<interp> scripts/mix-launch.py cleanup` once.
+4. **Helper family = base's family** → the in-session launch, unchanged.
+5. **Another family** → resolve the agent's tier (table above) in that family's list: `<interp> scripts/mix-launch.py resolve --family <f> --tier <tier> --entry <entry> [--override <repo root>/.deep-skills/model-map.json] [--for alias]`. Pass `--override` only when that file exists (the launcher has no default); pass `--snapshot <path>` in place of `--override` when deep-goal named a snapshot; pass `--for alias` for the `claude` family. A `not-accessible` result moves to the next entry (§ Access fallback); a Claude alias result is checked after the run against `resolve --floor`. Write each brief - ending with the model-report line - to a temp file, then launch with `<interp> scripts/mix-launch.py run --family <f> --model <id> --mode read --cwd <repo root, or the run's worktree> --brief <file> --skill deep-bugfix [--input <path>…]`, or parallel diagnose agents with `<interp> scripts/mix-launch.py batch --jobs <jobs.json> --parallel <n>` (`jobs.json` = an array of `run`'s options per job, `{job_id, family, model, mode, cwd, brief, input?}`, written into a fresh `deep-mix-batch-<uuid>/` folder in system temp).
+   - **Inputs.** The helper reads the repo, but not the gitignored `.deep-skills/` or this session's temp files: the plan, a previous diagnosis file (retry or redirect), the cluster's diagnosis file (proof), the fix diff (proof) and any `findings.json` excerpt go in by `--input`, or inline in the brief. The brief names each by its original path; the launcher's preamble maps it to the copy.
+6. **Read the result** (the folder printed as `run`'s last stdout line, or each `result_dir` in `batch`'s JSON array). `run.json.status: complete` → use `report.md` exactly as an in-session agent's output - strip the `MODEL:` line, then parse the proof verdict format. `reported_model` stands in for the stripped `MODEL:` line and feeds the verified-ID classification (model-map.md § Host binding); Codex reports none → record `<id> (pinned - codex reports no model)`. `not_accessible: true` → the next candidate per § Access fallback. Any other status (a failed job never fails the batch) → re-run that helper alone on base, in-session (step 4b), recorded `<id> (fallback from <family>: <reason>)`. Delete each result folder once parsed; keep a failed one and name it in `fix-summary.md`.
+7. **Spend.** Sum `run.json.usage` over this round's external helpers into `fix-summary.md`'s header `External spend: <input + output tokens> (<sum of cost_usd>)`. A helper with no token counts is "not counted"; with no cost, show tokens only.
+
+**An external diagnose agent never writes the diagnosis file.** Its brief asks it to return the full `templates/diagnosis.md` record as its report instead. The **orchestrator** writes `round-N/diagnosis-<CL-K>.md` verbatim from `report.md` (the `MODEL:` line stripped), with the `Attempt:` header it assigned, **before** the fix agent launches. Everything downstream - the fix agent, the proof agent, `fix-summary.md`, resume - reads that file exactly as if an in-session agent had written it.
+
 ### The diagnosis file - `round-N/diagnosis-<CL-K>.md`
 
 The diagnose agent writes `.deep-skills/<effort>/06-Bug-Fix/round-N/diagnosis-<CL-K>.md` (shape: `templates/diagnosis.md`), one file per cluster. Its `## Diagnosis` record holds the confirmed cause, the cited `path:line` chain, the comparison against the review's hypothesis, the fix approach, and the files to touch. It is the **only** cause input the fix agent receives, the confirmed-cause statement the proof agent receives, and the source of the cluster's `fix-summary.md` "Confirmed cause" line (and, under `--learn`, its `root-causes.json` record) when the cluster closes.
@@ -48,7 +63,7 @@ Each diagnose agent receives - and only receives:
 
 - **The cluster's defects**: ids, titles, severities, and full `evidence` blocks (path:line, symbol, observed behavior).
 - **The suspected shared cause** (one line, from the cluster plan) - labeled *suspected*.
-- **Repo access** - read the code; diagnosis is code-reading, not recollection. **Read-only**: it edits nothing except its own diagnosis file.
+- **Repo access** - read the code; diagnosis is code-reading, not recollection. **Read-only**: it edits nothing except its own diagnosis file (an external diagnose agent edits nothing at all - § Helper family).
 - **The plan** (when the effort has one) - for conformance *context* only: what the behavior was supposed to be.
 - **The recommendation, flagged**: every `recommendation_hypothesis` is passed under the header **"hypothesis - do not trust"**. The review (or reporter) guessed at the cause; the agent must confirm or reject that guess with its own trace.
 - **On a retry or redirect only:** the failed proof's rationale (attempt 2 after `unproven`), the fix agent's `diagnosis-disputed` reason, or the user's redirect note (collaborative) - and the previous diagnosis file, which it rewrites - the rewrite's header reads `Attempt: <N>` (this attempt's number, from the orchestrator) and carries no `> **Refuted:**` line.
@@ -61,7 +76,7 @@ It never receives the implementer's transcript, the reviewer's transcript or rea
 1. **Diagnose to a confirmed root cause.** Trace from each defect's evidence to the mechanism that produces it, with cited `path:line` evidence per hop. Confirmation means the trace *explains every defect in the cluster*; a cause that explains only some members means the cluster splits.
 2. **Compare against the hypothesis.** State explicitly whether the review's recommendation named the true cause - this comparison is recorded in `fix-summary.md` (and feeds `--learn`).
 3. **Write the fix approach - minimal, at the cause.** The smallest change that corrects the mechanism and the files to touch - no drive-by refactors, no symptom-side patches, no scope creep. If the fix would be a redesign, say so in the file and stop: that's `/deep-plan`'s job, and a blocker report here.
-4. **Write `diagnosis-<CL-K>.md` and return** a one-paragraph summary. It changes no source.
+4. **Write `diagnosis-<CL-K>.md` and return** a one-paragraph summary. It changes no source. (An external diagnose agent returns the record instead, and the orchestrator writes the file - § Helper family.)
 
 ### Fix agent - briefing
 
