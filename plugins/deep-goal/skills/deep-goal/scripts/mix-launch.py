@@ -24,7 +24,11 @@ Commands (each prints JSON, except `resolve --floor` and the run path line):
   batch   --jobs FILE --parallel N        several runs (N <= 8) -> JSON array
   apply   --group NAME RESULT             apply one --split group of a finished run
   revert  RESULT                          reverse every applied group of a run
-  cleanup [--run-ids ID ...]              remove leftovers of dead launchers
+  forget  (RESULT | --run-id ID [--cwd D]) drop a run's applied markers once its change
+                                          is committed (or kept on purpose)
+  cleanup [--run-ids ID ...]              remove leftovers of dead launchers (a result
+                                          folder whose change is still applied and
+                                          uncommitted is kept - `revert` needs it)
 
 Never retries. Never kills a CLI by name - only the process tree it started.
 Never edits a CLI's user config. Never stages, never commits in the user's tree.
@@ -1410,6 +1414,83 @@ def cmd_revert(a):
     return 0 if out["status"] == "reverted" else 1
 
 
+def cmd_forget(a):
+    """Drop a run's applied markers (live-runs record and run.json) after the caller committed
+    the change, so `revert` can no longer undo committed work and `cleanup` may remove the folder."""
+    if bool(a.result) == bool(a.run_id):
+        raise LaunchError("forget takes a RESULT folder or --run-id, not both")
+    if a.result:
+        rdir, meta, root, cdir = _load_result(a.result)
+        run_id = meta["run_id"]
+    else:
+        rdir, meta, run_id = None, None, a.run_id
+        root = repo_root(Path(a.cwd).resolve())
+        if root is None:
+            raise LaunchError("--cwd is not inside a git repository: %s" % a.cwd)
+        cdir = common_dir(root)
+    out = {"run_id": run_id, "status": "forgotten", "markers": 0}
+    lock = RepoLock(cdir, run_id + "-forget", lambda m: eprint(m))
+    if not lock.acquire():
+        out.update(status="lock-timeout")
+        print(jdump(out))
+        return 1
+    try:
+        d = runs_load(cdir)
+        keep = [m for m in d["applied"] if m.get("run_id") != run_id]
+        out["markers"] = len(d["applied"]) - len(keep)
+        d["applied"] = keep
+        runs_save(cdir, d)
+        if meta is not None and meta.get("applied"):
+            meta["applied"] = []
+            meta["forgotten_at"] = now_iso()
+            write_json(rdir / "run.json", meta)
+    finally:
+        lock.release()
+    print(jdump(out))
+    return 0
+
+
+def _in_head(root, cdir, patch_path):
+    """True when HEAD's tree already holds the patch (it reverse-applies to HEAD) - i.e. committed."""
+    idx = Path(cdir) / ("deep-mix-index-%s" % uuid.uuid4().hex[:8])
+    env = dict(os.environ, GIT_INDEX_FILE=str(idx))
+    try:
+        rc, _, _ = sh(["git", "read-tree", "HEAD"], cwd=str(root), env=env)
+        if rc != 0:
+            return False
+        rc, _, _ = sh(["git", "apply", "-R", "--check", "--cached", "--binary", str(patch_path)],
+                      cwd=str(root), env=env)
+        return rc == 0
+    finally:
+        try:
+            idx.unlink()
+        except OSError:
+            pass
+
+
+def prune_applied(d, root, cdir):
+    """Safety net for a caller that never ran `forget`: drop every applied marker of a run that
+    `revert` could not or should not undo - its result folder or patch is gone, or every non-empty
+    patch it applied is already in HEAD (committed). Returns the run ids still protected."""
+    by_run = {}
+    for m in d["applied"]:
+        by_run.setdefault(m.get("run_id"), []).append(m)
+    protected = set()
+    for rid, ms in by_run.items():
+        for m in ms:
+            if m.get("empty"):
+                continue
+            res, p = m.get("result"), Path(m.get("patch") or "")
+            if not (res and (Path(res) / "run.json").is_file() and p.is_file()):
+                continue
+            if not p.read_bytes().strip() or _in_head(root, cdir, p):
+                continue
+            protected.add(rid)
+            break
+    d["applied"] = [m for m in d["applied"] if m.get("run_id") in protected]
+    return protected
+
+
 # ======================================================================== batch
 JOB_KEYS = {"job_id", "family", "model", "mode", "cwd", "brief", "allow", "input", "effort", "timeout",
             "idle", "split", "skill"}
@@ -1540,23 +1621,53 @@ def cmd_batch(a):
 def cmd_cleanup(a):
     tmp = Path(tempfile.gettempdir())
     ids = set(a.run_ids or [])
-    out = {"removed": [], "killed": [], "kept": [], "pruned_repos": []}
-    repos = set()
+    out = {"removed": [], "killed": [], "kept": [], "kept_applied": [], "pruned_markers": 0, "pruned_repos": []}
     top = [d for d in tmp.glob("deep-mix-*") if d.is_dir()]
     cands = top + [x for d in top for x in d.glob("deep-mix-*") if x.is_dir()]
-    for d in sorted(cands, key=lambda p: -len(str(p))):   # results inside a batch folder first
-        if not d.is_dir() or not d.exists():
+    markers = {}
+    for d in cands:
+        try:
+            markers[d] = read_json(d / MARKER)
+        except (OSError, ValueError):
+            markers[d] = None
+    repos = {mk["repo"] for mk in markers.values() if mk and mk.get("repo")}
+    # Pass 1, per repo under its lock: drop dead runs and markers `revert` no longer needs, and
+    # learn which runs still hold an applied, uncommitted change (their result folders stay).
+    protected = set()
+    for r in sorted(repos):
+        if not Path(r).is_dir():
             continue
         try:
-            mk = read_json(d / MARKER)
-        except (OSError, ValueError):
-            mk = None
+            cdir = common_dir(r)
+        except LaunchError:
+            continue
+        lk = RepoLock(cdir, "cleanup-" + uuid.uuid4().hex[:8], lambda m: None)
+        if not lk.acquire(wait_s=30):
+            # cannot read the record safely: protect every run that record could name
+            protected |= {mk.get("run_id") for mk in markers.values() if mk and mk.get("repo") == r}
+            continue
+        try:
+            d = runs_load(cdir)
+            n_runs, n_applied = len(d["runs"]), len(d["applied"])
+            for k in [k for k, v in d["runs"].items() if not pid_alive(v.get("pid"), v.get("pid_start_time"))]:
+                d["runs"].pop(k, None)
+            protected |= prune_applied(d, Path(r), cdir)
+            out["pruned_markers"] += n_applied - len(d["applied"])
+            if len(d["runs"]) != n_runs or len(d["applied"]) != n_applied:
+                runs_save(cdir, d)
+        finally:
+            lk.release()
+    # Pass 2: remove dead launchers' folders (results inside a batch folder first).
+    for d in sorted(cands, key=lambda p: -len(str(p))):
+        if not d.is_dir() or not d.exists():
+            continue
+        mk = markers.get(d)
         try:
             age = time.time() - d.stat().st_mtime
         except OSError:
             continue
         if mk is None:
-            if d.name.startswith("deep-mix-batch-") and age > CLEANUP_AGE_S:
+            if d.name.startswith("deep-mix-batch-") and age > CLEANUP_AGE_S and not any(d.glob("deep-mix-*")):
                 shutil.rmtree(d, ignore_errors=True)
                 out["removed"].append(str(d))
             continue
@@ -1572,31 +1683,21 @@ def cmd_cleanup(a):
             kill_tree(cp)
             out["killed"].append({"pid": cp, "run_id": rid, "spend": "unknown"})
         wt = mk.get("worktree")
-        if mk.get("repo"):
-            repos.add(mk["repo"])
-            if wt and Path(wt).exists() and mk.get("kind") == "worktree":
-                git(["worktree", "remove", "--force", wt], mk["repo"], check=False, timeout=600)
+        if mk.get("repo") and wt and Path(wt).exists() and mk.get("kind") == "worktree":
+            git(["worktree", "remove", "--force", wt], mk["repo"], check=False, timeout=600)
+        if wt and Path(wt).exists() and Path(wt).resolve() != d.resolve():
+            shutil.rmtree(wt, ignore_errors=True)     # `revert` reads run.json + patches, never the worktree
+        if rid and rid in protected:
+            out["kept_applied"].append(str(d))
+            continue
+        if mk.get("kind") == "batch" and any(d.glob("deep-mix-*")):
+            out["kept"].append(str(d))            # still holds a protected result folder
+            continue
         shutil.rmtree(d, ignore_errors=True)
         out["removed"].append(str(d))
     for r in sorted(repos):
         if Path(r).is_dir():
             git(["worktree", "prune"], r, check=False)
-            try:
-                cdir = common_dir(r)
-                lk = RepoLock(cdir, "cleanup-" + uuid.uuid4().hex[:8], lambda m: None)
-                if lk.acquire(wait_s=30):
-                    try:
-                        d = runs_load(cdir)
-                        dead = [k for k, v in d["runs"].items()
-                                if not pid_alive(v.get("pid"), v.get("pid_start_time"))]
-                        for k in dead:
-                            d["runs"].pop(k, None)
-                        if dead:
-                            runs_save(cdir, d)
-                    finally:
-                        lk.release()
-            except LaunchError:
-                pass
             out["pruned_repos"].append(r)
     print(jdump(out))
     return 0
@@ -1652,6 +1753,11 @@ def main(argv=None):
     p = sub.add_parser("revert")
     p.add_argument("result")
 
+    p = sub.add_parser("forget")
+    p.add_argument("result", nargs="?")
+    p.add_argument("--run-id")
+    p.add_argument("--cwd", default=".")
+
     p = sub.add_parser("cleanup")
     p.add_argument("--run-ids", nargs="*")
 
@@ -1699,6 +1805,8 @@ def main(argv=None):
             return cmd_apply(a)
         if a.cmd == "revert":
             return cmd_revert(a)
+        if a.cmd == "forget":
+            return cmd_forget(a)
         if a.cmd == "cleanup":
             return cmd_cleanup(a)
     except LaunchError as e:
