@@ -15,6 +15,8 @@
 
 A missing native command never blocks the mode; degrade to plain git (see `references/host-affordances.md`).
 
+**Under `--mix`:** an external phase agent's `--cwd` is the run's worktree, so the launcher cuts its temp copy from the worktree and its fingerprint, lock and live-runs record (`deep-mix-runs.json` in the git common dir) apply to that worktree.
+
 **Worktree documentation rule:** when working in a worktree, **code changes stay in the worktree**, but **plan/Phase-Summary/hand-off updates go to the source branch root** - the worktree's plan and `.deep-skills/` copies are ephemeral and lost on removal.
 
 **Removal - ask first, always.** When the run completes (or is abandoned), *offer* removal - never remove silently: the host's removal command where it has one, else `git worktree remove <path>` (then `git worktree prune`). Never remove a worktree holding uncommitted work or an unmerged branch without explicit confirmation.
@@ -56,3 +58,12 @@ Write a slim hand-off (`templates/phase-handoff.md`) so a fresh agent can resume
 ## Resume
 
 To resume an interrupted run: read the plan's Phase Summaries appendix, find the first phase not marked done, and continue from there. The plan is the source of truth - no conversation memory required.
+
+### Resume record for external writers (`--mix`)
+
+The launcher applies an external phase agent's diff to your tree **before** validation and commit, so a crash in between leaves an applied, uncommitted diff. Its **applied marker** is the resume record:
+
+- **Write it right after the apply**, before validation: one line under the hand-off for the phase now running (`templates/phase-handoff.md`, `Mix applied`), copied from `run.json.applied` - `<run_id> · result <result folder> · patch <patch_sha256>`. On an attempt-2 apply, replace the line.
+- **Clear it** when the phase is reverted (`mix-launch.py revert`) or when the phase's summary is appended (committed, or accepted uncommitted in collaborative mode). Then delete the result folder.
+- **On resume** (before the launch-time `cleanup`, `references/phase-execution.md` § Helper family step 3): if the first unfinished phase's hand-off still holds a `Mix applied` line, run `<interp> scripts/mix-launch.py revert <result folder>`. It reverses only that patch, after `git apply -R --check` confirms the tree still holds it. `reverted` → clear the line and re-run the phase from its starting state.
+- **Anything else uncommitted** - the revert reports `revert-conflict`, the result folder is gone (a `cleanup` removes dead runs' folders after an hour), or the tree is dirty with no `Mix applied` line - ask once: *"Your tree has uncommitted changes from an interrupted run - keep them or discard them?"* Autonomous mode: keep them and stop with a blocker report. Never discard without that answer.

@@ -8,3 +8,4 @@
 - **Start here:** <the first concrete action of phase N+1>
 - **Watch out for:** <gotchas discovered, pre-existing noise to ignore, deferred items touching this area>
 - **Validation to run:** <commands the next phase must pass>
+- **Mix applied (uncommitted):** <only while an external writer's diff for phase N+1 is applied but not yet committed or reverted, else omit: `<run_id> · result <result folder> · patch <patch_sha256>` - written by the orchestrator right after the apply, cleared on commit or revert (`references/commit-and-handoff.md` § Resume)>

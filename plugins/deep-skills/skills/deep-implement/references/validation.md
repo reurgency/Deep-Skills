@@ -45,3 +45,13 @@ Run tests non-interactively (`CI=true`, or the runner's non-TTY/reporter flag) s
 A phase passes when: typecheck/compile of changed apps is clean (no new errors), relevant tests are green in both the targeted and combined runs, and every triggered conditional extra passes. Behavioral validation (run the app / Playwright) only when the phase's acceptance criteria call for it. Record the verdict in the phase summary, **naming the commands actually run** - and any check that couldn't be discovered or run, so a missing check never reads as a passed one.
 
 **Green ≠ verified for external shapes.** If the phase produces a payload an external consumer reads (CLI/binary, third-party API, SDK, AI harness/model endpoint), a clean typecheck and green tests do **not** confirm the consumer accepts that shape - repo checks aren't ground truth for an out-of-repo contract (see the construction rules in `references/phase-execution.md`). When the phase's shape was verified against ground truth (sibling client, schema/docs, real probe), note it in the summary; when it wasn't reachable, record the shape as **unverified** rather than letting green imply confirmation.
+
+## Under `--mix` - the orchestrator validates, the fix loop starts fresh
+
+When a phase agent ran on another family (`references/phase-execution.md` § Helper family), it never builds or runs tests - the temp copy it worked in has no installed dependencies. So **the orchestrator always runs this file's checks itself**, on your tree, after the launcher has applied the diff and the report's `## Commands to run` have run. The fix loop (SKILL.md § 5) changes shape, because an external writer can't see its own failure:
+
+1. **Failed validation → revert first:** `<interp> scripts/mix-launch.py revert <result>`. The tree is back at the attempt's starting state, and the applied marker is cleared in the resume record (`references/commit-and-handoff.md` § Resume). A `revert-conflict` (the tree moved since the apply) → blocker report, never a guess.
+2. **Attempt 2 = a fresh external writer** from that state: the same brief and `--allow`, plus the failing check's command and output written to a temp file and passed as one more `--input`, with one line in the brief - *"Attempt 1 failed validation; the output is in <file>. Fix the cause."* It counts against the same 2-attempt cap.
+3. **Attempt 2 fails too** → revert, then the blocker report (`templates/blocker-report.md`) + notify. Nothing is committed and the tree is clean.
+
+A phase that fell back to base (step 4b) uses the ordinary in-session fix loop.
