@@ -3,81 +3,68 @@
 
 # deep-plan
 
-> **Load when:** editing or invoking the /deep-plan planning skill, its flags, in-session commands, or plan template · **~tokens:** ~2.4k est
+> **Load when:** editing or invoking the /deep-plan planning skill, its flags, helper launches, in-session commands, or plan template · **~tokens:** ~1.8k est
 
 ## Purpose
 
-Interactive, steerable feature-planning session that writes a self-contained plan a fresh agent can execute cold; planning only, never implements - `plugins/deep-skills/skills/deep-plan/SKILL.md:9 (# DeepPlan)`
+Runs a steerable feature-planning session and produces a plan a fresh agent can execute; implementation and independent review belong to sibling skills - `plugins/deep-skills/skills/deep-plan/SKILL.md:7 (# DeepPlan)`
 
 ## Entry points
 
-- `/deep-plan` or natural language ("plan a feature"); flags `--autonomous --effort --confirmed --columbo --rounds --max`, each natural-language-first - `plugins/deep-skills/skills/deep-plan/SKILL.md:4 (argument-hint)`, `plugins/deep-skills/skills/deep-plan/SKILL.md:51 (## Flags)`
-- Startup: runs `scripts/load-active-cards.sh deep-plan` and treats printed directives as hard requirements - `plugins/deep-skills/skills/deep-plan/SKILL.md:18 (## Directive cards (Deep-Learn))`
-- In-session commands `/drill /breakout /gaps /risks /constraints /columbo`, serviced then return to prior step - `plugins/deep-skills/skills/deep-plan/SKILL.md:36 (## In-session commands)`, `plugins/deep-skills/skills/deep-plan/references/in-session-commands.md:3 (# In-session commands)`
-- 9-step state machine: Setup, Frame, Explore, Questions, Pre-write nudge, Write, Review, Columbo, Hand-off - `plugins/deep-skills/skills/deep-plan/SKILL.md:60 (## Session workflow (interruptible state machine))`
-- Autonomous per-step deltas table - `plugins/deep-skills/skills/deep-plan/references/autonomous-mode.md:17 (## Per-step deltas from the interactive workflow)`
-- Reads shared copies (documented elsewhere): `references/model-map.md`, `model-map.json`, `host-affordances.md`, `artifact-structure.md`, `scripts/load-active-cards.sh` - `plugins/deep-skills/skills/deep-plan/SKILL.md:80 (### 3. Explore (read-only))`
+- `/deep-plan` and natural-language planning requests; flags include `--autonomous`, `--effort`, `--confirmed`, `--columbo`, `--rounds`, `--max`, and `--mix`; natural-language forms are accepted - `plugins/deep-skills/skills/deep-plan/SKILL.md:4 (argument-hint)`, `plugins/deep-skills/skills/deep-plan/SKILL.md:49 (## Flags)`
+- Startup loads active Deep-Learn directives and treats them as requirements - `plugins/deep-skills/skills/deep-plan/SKILL.md:13 (## Directive cards (Deep-Learn))`
+- `/drill`, `/breakout`, `/gaps`, `/risks`, `/constraints`, and `/columbo` interrupt the session and return to the prior step - `plugins/deep-skills/skills/deep-plan/SKILL.md:34 (## In-session commands - watch for these at EVERY step)`
+- The nine-step workflow runs Setup, Frame, Explore, Questions, Pre-write nudge, Write, Review, Columbo, and Hand-off; autonomous mode supplies per-step changes - `plugins/deep-skills/skills/deep-plan/SKILL.md:61 (## Session workflow (interruptible state machine))`, `plugins/deep-skills/skills/deep-plan/references/autonomous-mode.md:15 (## Per-step deltas from the interactive workflow)`
+- Shared model maps, host and artifact references, directive loader, and mix launcher are owned by the shared-references boundary - `plugins/deep-skills/skills/deep-plan/SKILL.md:80 (### 3. Explore (read-only))`, `plugins/deep-skills/skills/deep-plan/references/in-session-commands.md:86 (## Helper family (\`--mix\`) - launch-site rule)`
 
 ## Key types
 
-- Plan artifact written to `.deep-skills/<effort>/01-Plan/plan.md` (plus `00-Manifest/manifest.md` on first write) - `plugins/deep-skills/skills/deep-plan/SKILL.md:94 (### 6. Design & write the plan)`
-- Plan template: Status, Base/Max/Models header, Context, Constraints, Assumptions, Approach, Steps or Phases, Files, Verification, Risks, Deferreds, Phase Summaries - `plugins/deep-skills/skills/deep-plan/templates/plan-template.md:3 (# <Feature Name>)`
-- Assumptions table (# / Question / Chosen answer / Why), autonomous only - `plugins/deep-skills/skills/deep-plan/templates/plan-template.md:18 (## Assumptions)`
-- Deferreds ledger (What / Why deferred / Integration) - `plugins/deep-skills/skills/deep-plan/templates/plan-template.md:71 (## Deferreds)`
-- Question templates (`multiple-choice`, `yes-no-explain`, `open-ended`); `_*` keys stripped before render - `plugins/deep-skills/skills/deep-plan/templates/questions/_README.md:9 (## Shipped types)`, `plugins/deep-skills/skills/deep-plan/templates/questions/multiple-choice.json:7 ("allowMultiple")`, `plugins/deep-skills/skills/deep-plan/templates/questions/yes-no-explain.json:7 ("requireExplanation")`, `plugins/deep-skills/skills/deep-plan/templates/questions/open-ended.json:7 ("placeholder")`
-- Phase entry shape (Goal, Prerequisites, Files, Steps, Acceptance) - `plugins/deep-skills/skills/deep-plan/references/phase-structuring.md:5 (## What every phase entry must contain)`
+- The plan defaults to `.deep-skills/<effort>/01-Plan/plan.md`; an explicit path overrides it. The first write creates a missing manifest and sets the Plan stage status - `plugins/deep-skills/skills/deep-plan/SKILL.md:65 (### 1. Setup)`, `plugins/deep-skills/skills/deep-plan/SKILL.md:94 (### 6. Design & write the plan)`
+- The template includes context, approach, steps or phases, files, verification, risks, deferreds, and phase summaries. Its header records base, max, and launched models; mixed runs also record helper family and external spend - `plugins/deep-skills/skills/deep-plan/templates/plan-template.md:1 (# <Feature Name>)`
+- Autonomous plans record each self-answered planning decision in an Assumptions table. Question templates provide multiple-choice, yes-no-explain, and open-ended formats; documentation keys are stripped before rendering - `plugins/deep-skills/skills/deep-plan/templates/plan-template.md:14 (## Assumptions  <!-- autonomous runs (\`--autonomous\`) only; omit in interactive sessions -->)`, `plugins/deep-skills/skills/deep-plan/templates/questions/_README.md:7 (## Shipped types)`, `plugins/deep-skills/skills/deep-plan/templates/questions/_README.md:26 (## Adding a new type)`
+- Each phase specifies its goal, prerequisites, files, steps, and acceptance; deferred items record what, why, and integration - `plugins/deep-skills/skills/deep-plan/references/phase-structuring.md:5 (## What every phase entry must contain)`, `plugins/deep-skills/skills/deep-plan/templates/plan-template.md:67 (## Deferreds)`
 
 ## Invariants
 
-- Plan only; no source edits, execution belongs to /deep-implement - `plugins/deep-skills/skills/deep-plan/SKILL.md:136 (## Guardrails)`
-- Pre-write gaps/risks/constraints nudge is mandatory (self-decided under --autonomous) - `plugins/deep-skills/skills/deep-plan/SKILL.md:86 (### 5. Pre-write nudge)`
-- Every launched agent (Explore, breakout, columbo) runs on the `stage` tier with the full model ID set explicitly, never a host default or alias; inline planning runs on session model - `plugins/deep-skills/skills/deep-plan/SKILL.md:138 (## Guardrails)`
-- Autonomous: ask nothing, record every self-answer as an Assumption row; empty Assumptions on a non-trivial feature is a red flag - `plugins/deep-skills/skills/deep-plan/references/autonomous-mode.md:11 (## The one rule)`, `plugins/deep-skills/skills/deep-plan/references/autonomous-mode.md:52 (## Guardrails (unchanged, restated))`
-- `--confirmed` only skips the restate question and the hand-off; Frame still runs - `plugins/deep-skills/skills/deep-plan/SKILL.md:49 (## Flags)`
-- Phases must not rely on conversation memory; Phase Summaries stay empty at plan time - `plugins/deep-skills/skills/deep-plan/references/phase-structuring.md:15 (## Resumability rules)`
-- Deferrals go in the ledger, never prose - `plugins/deep-skills/skills/deep-plan/SKILL.md:133 (## Deferreds - nothing gets forgotten by phase 4)`
-- `--rounds` is ignored under `--autonomous` - `plugins/deep-skills/skills/deep-plan/references/autonomous-mode.md:43 (## `--rounds=<n>` - and why autonomous ignores it)`
+- Planning does not edit source. The pre-write gaps/risks/constraints nudge is mandatory; autonomous mode self-decides and records the decision - `plugins/deep-skills/skills/deep-plan/SKILL.md:136 (## Guardrails)`, `plugins/deep-skills/skills/deep-plan/SKILL.md:86 (### 5. Pre-write nudge)`, `plugins/deep-skills/skills/deep-plan/references/autonomous-mode.md:15 (## Per-step deltas from the interactive workflow)`
+- Launched agents use the explicitly resolved `stage` tier. Explore and columbo can use the helper family; breakout stays on the base family and inline planning stays on the session model - `plugins/deep-skills/skills/deep-plan/SKILL.md:136 (## Guardrails)`
+- Autonomous mode asks nothing and records self-answered decisions; `--rounds` is ignored. `--confirmed` skips the Setup restate and Hand-off, while Frame still runs - `plugins/deep-skills/skills/deep-plan/references/autonomous-mode.md:9 (## The one rule)`, `plugins/deep-skills/skills/deep-plan/references/autonomous-mode.md:41 (## \`--rounds=<n>\` - and why autonomous ignores it)`, `plugins/deep-skills/skills/deep-plan/SKILL.md:49 (## Flags)`
+- Phases cannot depend on conversation memory; Phase Summaries are empty at planning time. Plans for user-triggered actions or stateful flows specify interaction and re-entry behavior - `plugins/deep-skills/skills/deep-plan/references/phase-structuring.md:13 (## Resumability rules)`, `plugins/deep-skills/skills/deep-plan/templates/plan-template.md:54 (### Interaction & re-entry  <!-- include ONLY if the feature adds a user-triggered action/submit/navigation or a stateful/resumable flow; omit otherwise -->)`
 
 ## Data-flow summary
 
-- Explore (up to 3 agents on stage tier, model-report line) → questions → plan.md + manifest → columbo - `plugins/deep-skills/skills/deep-plan/SKILL.md:80 (### 3. Explore (read-only))` → `plugins/deep-skills/skills/deep-plan/SKILL.md:94 (### 6. Design & write the plan)` → `plugins/deep-skills/skills/deep-plan/references/in-session-commands.md:81 (## `/columbo`)`
-- Breakout returns only the distilled answer; trailing `MODEL:` line stripped into plan header Models - `plugins/deep-skills/skills/deep-plan/references/in-session-commands.md:21 (## `/breakout <instructions>`)`
-- Hand-off to deep-goal only for interactive standalone runs (none of --autonomous/--confirmed/--rounds/--effort), when listing advertises `--from-plan`, plan at default path; invokes `/deep-goal --from-plan=<repo-relative path> --rigor=<level>` - `plugins/deep-skills/skills/deep-plan/SKILL.md:111 (### 9. Hand-off (optional deep-goal offer))`, `plugins/deep-skills/skills/deep-plan/SKILL.md:110 (### 9. Hand-off (optional deep-goal offer))`
-- Downstream: plan consumed by /deep-plan-review and /deep-implement, which append Phase Summaries - `plugins/deep-skills/skills/deep-plan/templates/plan-template.md:75 (## Phase Summaries)`
+- Read-only Explore agents find reusable patterns and integration points → decision-relevant questions → plan and manifest → optional fresh-agent columbo audit, with fixes applied to the plan - `plugins/deep-skills/skills/deep-plan/SKILL.md:80 (### 3. Explore (read-only))`, `plugins/deep-skills/skills/deep-plan/SKILL.md:94 (### 6. Design & write the plan)`, `plugins/deep-skills/skills/deep-plan/references/in-session-commands.md:80 (## \`/columbo\`)`
+- Mix resolves the flag or map default once; `DEEP_MIX_CHILD` disables it. Mixed runs announce the vendor and clean up before launch; unavailable families fall back to base, and standalone `multi` uses the plan rotation entry - `plugins/deep-skills/skills/deep-plan/references/in-session-commands.md:86 (## Helper family (\`--mix\`) - launch-site rule)`
+- For another family, the launch site uses `detect` and `resolve`, batches up to three read-only Explore jobs, and uses `run --input` for columbo. Named `.deep-skills/` inputs are copied or inlined; reports and usage feed the model and spend header, with failed helpers retried on base. The session applies columbo fixes - `plugins/deep-skills/skills/deep-plan/references/in-session-commands.md:86 (## Helper family (\`--mix\`) - launch-site rule)`
+- Breakout returns a distilled answer and records its stripped model report. An eligible interactive standalone hand-off invokes deep-goal with the repo-relative plan path and chosen rigor, passing explicitly supplied `--max` and `--mix` values - `plugins/deep-skills/skills/deep-plan/references/in-session-commands.md:21 (## \`/breakout <instructions>\`)`, `plugins/deep-skills/skills/deep-plan/SKILL.md:111 (### 9. Hand-off (optional deep-goal offer))`
 
 ## Anchors
 
 | Claim | Anchor |
 |---|---|
-| purpose | `plugins/deep-skills/skills/deep-plan/SKILL.md:9 (# DeepPlan)` |
-| entry flags | `plugins/deep-skills/skills/deep-plan/SKILL.md:4 (argument-hint)` |
-| flags section | `plugins/deep-skills/skills/deep-plan/SKILL.md:51 (## Flags)` |
-| directive script | `plugins/deep-skills/skills/deep-plan/SKILL.md:18 (## Directive cards (Deep-Learn))` |
-| commands table | `plugins/deep-skills/skills/deep-plan/SKILL.md:36 (## In-session commands)` |
-| command behaviors | `plugins/deep-skills/skills/deep-plan/references/in-session-commands.md:3 (# In-session commands)` |
-| state machine | `plugins/deep-skills/skills/deep-plan/SKILL.md:60 (## Session workflow (interruptible state machine))` |
-| autonomous deltas | `plugins/deep-skills/skills/deep-plan/references/autonomous-mode.md:17 (## Per-step deltas from the interactive workflow)` |
-| shared reads / explore | `plugins/deep-skills/skills/deep-plan/SKILL.md:80 (### 3. Explore (read-only))` |
-| plan path / write | `plugins/deep-skills/skills/deep-plan/SKILL.md:94 (### 6. Design & write the plan)` |
-| template header | `plugins/deep-skills/skills/deep-plan/templates/plan-template.md:3 (# <Feature Name>)` |
-| assumptions table | `plugins/deep-skills/skills/deep-plan/templates/plan-template.md:18 (## Assumptions)` |
-| deferreds ledger | `plugins/deep-skills/skills/deep-plan/templates/plan-template.md:71 (## Deferreds)` |
-| question types | `plugins/deep-skills/skills/deep-plan/templates/questions/_README.md:9 (## Shipped types)` |
-| multiple-choice | `plugins/deep-skills/skills/deep-plan/templates/questions/multiple-choice.json:7 ("allowMultiple")` |
-| yes-no | `plugins/deep-skills/skills/deep-plan/templates/questions/yes-no-explain.json:7 ("requireExplanation")` |
-| open-ended | `plugins/deep-skills/skills/deep-plan/templates/questions/open-ended.json:7 ("placeholder")` |
-| phase entry | `plugins/deep-skills/skills/deep-plan/references/phase-structuring.md:5 (## What every phase entry must contain)` |
-| plan only | `plugins/deep-skills/skills/deep-plan/SKILL.md:136 (## Guardrails)` |
-| nudge | `plugins/deep-skills/skills/deep-plan/SKILL.md:86 (### 5. Pre-write nudge)` |
-| model routing | `plugins/deep-skills/skills/deep-plan/SKILL.md:138 (## Guardrails)` |
-| one rule | `plugins/deep-skills/skills/deep-plan/references/autonomous-mode.md:11 (## The one rule)` |
-| red flag | `plugins/deep-skills/skills/deep-plan/references/autonomous-mode.md:52 (## Guardrails (unchanged, restated))` |
-| confirmed | `plugins/deep-skills/skills/deep-plan/SKILL.md:49 (## Flags)` |
-| resumability | `plugins/deep-skills/skills/deep-plan/references/phase-structuring.md:15 (## Resumability rules)` |
-| deferrals | `plugins/deep-skills/skills/deep-plan/SKILL.md:133 (## Deferreds - nothing gets forgotten by phase 4)` |
-| rounds ignored | `plugins/deep-skills/skills/deep-plan/references/autonomous-mode.md:43 (## `--rounds=<n>` - and why autonomous ignores it)` |
-| columbo | `plugins/deep-skills/skills/deep-plan/references/in-session-commands.md:81 (## `/columbo`)` |
-| breakout | `plugins/deep-skills/skills/deep-plan/references/in-session-commands.md:21 (## `/breakout <instructions>`)` |
-| hand-off gate | `plugins/deep-skills/skills/deep-plan/SKILL.md:111 (### 9. Hand-off (optional deep-goal offer))` |
-| deep-goal invoke | `plugins/deep-skills/skills/deep-plan/SKILL.md:110 (### 9. Hand-off (optional deep-goal offer))` |
-| phase summaries | `plugins/deep-skills/skills/deep-plan/templates/plan-template.md:75 (## Phase Summaries)` |
+| Purpose | `plugins/deep-skills/skills/deep-plan/SKILL.md:7 (# DeepPlan)` |
+| Arguments | `plugins/deep-skills/skills/deep-plan/SKILL.md:4 (argument-hint)` |
+| Directives | `plugins/deep-skills/skills/deep-plan/SKILL.md:13 (## Directive cards (Deep-Learn))` |
+| Commands | `plugins/deep-skills/skills/deep-plan/SKILL.md:34 (## In-session commands - watch for these at EVERY step)` |
+| Flags | `plugins/deep-skills/skills/deep-plan/SKILL.md:49 (## Flags)` |
+| Workflow | `plugins/deep-skills/skills/deep-plan/SKILL.md:61 (## Session workflow (interruptible state machine))` |
+| Setup | `plugins/deep-skills/skills/deep-plan/SKILL.md:65 (### 1. Setup)` |
+| Explore | `plugins/deep-skills/skills/deep-plan/SKILL.md:80 (### 3. Explore (read-only))` |
+| Nudge | `plugins/deep-skills/skills/deep-plan/SKILL.md:86 (### 5. Pre-write nudge)` |
+| Plan write | `plugins/deep-skills/skills/deep-plan/SKILL.md:94 (### 6. Design & write the plan)` |
+| Hand-off | `plugins/deep-skills/skills/deep-plan/SKILL.md:111 (### 9. Hand-off (optional deep-goal offer))` |
+| Guardrails | `plugins/deep-skills/skills/deep-plan/SKILL.md:136 (## Guardrails)` |
+| Autonomous decisions | `plugins/deep-skills/skills/deep-plan/references/autonomous-mode.md:9 (## The one rule)` |
+| Autonomous workflow | `plugins/deep-skills/skills/deep-plan/references/autonomous-mode.md:15 (## Per-step deltas from the interactive workflow)` |
+| Autonomous rounds | `plugins/deep-skills/skills/deep-plan/references/autonomous-mode.md:41 (## \`--rounds=<n>\` - and why autonomous ignores it)` |
+| Breakout | `plugins/deep-skills/skills/deep-plan/references/in-session-commands.md:21 (## \`/breakout <instructions>\`)` |
+| Columbo | `plugins/deep-skills/skills/deep-plan/references/in-session-commands.md:80 (## \`/columbo\`)` |
+| Mix launch site | `plugins/deep-skills/skills/deep-plan/references/in-session-commands.md:86 (## Helper family (\`--mix\`) - launch-site rule)` |
+| Phase shape | `plugins/deep-skills/skills/deep-plan/references/phase-structuring.md:5 (## What every phase entry must contain)` |
+| Resumability | `plugins/deep-skills/skills/deep-plan/references/phase-structuring.md:13 (## Resumability rules)` |
+| Plan template | `plugins/deep-skills/skills/deep-plan/templates/plan-template.md:1 (# <Feature Name>)` |
+| Assumptions | `plugins/deep-skills/skills/deep-plan/templates/plan-template.md:14 (## Assumptions  <!-- autonomous runs (\`--autonomous\`) only; omit in interactive sessions -->)` |
+| Interaction | `plugins/deep-skills/skills/deep-plan/templates/plan-template.md:54 (### Interaction & re-entry  <!-- include ONLY if the feature adds a user-triggered action/submit/navigation or a stateful/resumable flow; omit otherwise -->)` |
+| Deferreds | `plugins/deep-skills/skills/deep-plan/templates/plan-template.md:67 (## Deferreds)` |
+| Question types | `plugins/deep-skills/skills/deep-plan/templates/questions/_README.md:7 (## Shipped types)` |
+| Question metadata | `plugins/deep-skills/skills/deep-plan/templates/questions/_README.md:26 (## Adding a new type)` |

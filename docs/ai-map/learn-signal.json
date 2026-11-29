@@ -1,103 +1,191 @@
 {
-  "_doc": "deep-docs Deep-Learn signal; forward-dependent reader (Distiller/Pattern Ledger) - Display-only today; see references/learn-signal.md",
-  "generated": {
-    "indexed_against_commit": "d575719d93a069e32b281857f6727579083eaae4",
-    "round": 2
+ "_doc": "deep-docs Deep-Learn signal; forward-dependent reader (Distiller/Pattern Ledger) - Display-only today; see references/learn-signal.md",
+ "generated": {
+  "indexed_against_commit": "26f6c396b998cd9f9890a9b712375535a5f0e37c",
+  "round": 3
+ },
+ "drift": [
+  {
+   "subsystem": "deep-plan-review",
+   "anchor": "plugins/deep-skills/skills/deep-plan-review/references/multi-agent.md:38 (## Caution)",
+   "verdict": "drifted",
+   "round": 2
   },
-  "drift": [
-    {
-      "subsystem": "deep-plan-review",
-      "anchor": "plugins/deep-skills/skills/deep-plan-review/references/multi-agent.md:38 (## Caution)",
-      "verdict": "drifted",
-      "round": 2
-    },
-    {
-      "subsystem": "deep-docs",
-      "anchor": "plugins/deep-skills/skills/deep-docs/references/survey.md:17 (## Fan-out - one fresh agent per boundary)",
-      "verdict": "drifted",
-      "round": 2
-    },
-    {
-      "subsystem": "deep-code-review",
-      "anchor": "plugins/deep-skills/skills/deep-code-review/references/deterministic-prepass.md:25 (## Discovering the host project's commands)",
-      "verdict": "drifted",
-      "round": 2
-    },
-    {
-      "subsystem": "packaging",
-      "anchor": ".claude-plugin/marketplace.json:7 (\"version\")",
-      "verdict": "drifted",
-      "round": 2
-    },
-    {
-      "subsystem": "deep-bugfix",
-      "anchor": "plugins/deep-skills/skills/deep-bugfix/references/clustering-and-diagnosis.md:92 (## Attempt cap)",
-      "verdict": "drifted",
-      "round": 2
-    }
-  ],
-  "undocumented": [
-    {
-      "subsystem": "deep-bugfix",
-      "path": "plugins/deep-skills/skills/deep-bugfix/",
-      "first_seen_round": 2
-    },
-    {
-      "subsystem": "deep-goal",
-      "path": "plugins/deep-goal/",
-      "first_seen_round": 2
-    },
-    {
-      "subsystem": "shared-references",
-      "path": "scripts/check-shared.sh",
-      "first_seen_round": 2
-    },
-    {
-      "subsystem": "packaging",
-      "path": ".claude-plugin/marketplace.json",
-      "first_seen_round": 2
-    }
-  ],
-  "churn": [
-    {
-      "subsystem": "deep-plan",
-      "rounds_touched": 2
-    },
-    {
-      "subsystem": "deep-plan-review",
-      "rounds_touched": 2
-    },
-    {
-      "subsystem": "deep-implement",
-      "rounds_touched": 2
-    },
-    {
-      "subsystem": "deep-code-review",
-      "rounds_touched": 2
-    },
-    {
-      "subsystem": "deep-bugfix",
-      "rounds_touched": 1
-    },
-    {
-      "subsystem": "deep-docs",
-      "rounds_touched": 2
-    },
-    {
-      "subsystem": "deep-goal",
-      "rounds_touched": 1
-    },
-    {
-      "subsystem": "shared-references",
-      "rounds_touched": 1
-    },
-    {
-      "subsystem": "directives",
-      "rounds_touched": 2
-    },
-    {
-      "subsystem": "packaging",
-      "rounds_touched": 1
-    }
-  ]
+  {
+   "subsystem": "deep-docs",
+   "anchor": "plugins/deep-skills/skills/deep-docs/references/survey.md:17 (## Fan-out - one fresh agent per boundary)",
+   "verdict": "drifted",
+   "round": 2
+  },
+  {
+   "subsystem": "deep-code-review",
+   "anchor": "plugins/deep-skills/skills/deep-code-review/references/deterministic-prepass.md:25 (## Discovering the host project's commands)",
+   "verdict": "drifted",
+   "round": 2
+  },
+  {
+   "subsystem": "packaging",
+   "anchor": ".claude-plugin/marketplace.json:7 (\"version\")",
+   "verdict": "drifted",
+   "round": 2
+  },
+  {
+   "subsystem": "deep-bugfix",
+   "anchor": "plugins/deep-skills/skills/deep-bugfix/references/clustering-and-diagnosis.md:92 (## Attempt cap)",
+   "verdict": "drifted",
+   "round": 2
+  },
+  {
+   "subsystem": "deep-bugfix",
+   "anchor": "plugins/deep-skills/skills/deep-bugfix/references/clustering-and-diagnosis.md:47 (### Helper family (`--mix`) - launch-site rule)",
+   "verdict": "drifted",
+   "round": 3
+  },
+  {
+   "subsystem": "deep-bugfix",
+   "anchor": "plugins/deep-skills/skills/deep-bugfix/references/clustering-and-diagnosis.md:107 (### Fix agent on another family (`--mix`))",
+   "verdict": "drifted",
+   "round": 3
+  },
+  {
+   "subsystem": "deep-bugfix",
+   "anchor": "plugins/deep-skills/skills/deep-bugfix/references/clustering-and-diagnosis.md:114 (### Fix agent on another family (`--mix`))",
+   "verdict": "drifted",
+   "round": 3
+  },
+  {
+   "subsystem": "shared-references",
+   "anchor": "plugins/deep-skills/skills/deep-code-review/references/model-map.md:185 (## Host binding) - claim false",
+   "verdict": "drifted",
+   "round": 3
+  },
+  {
+   "subsystem": "packaging",
+   "anchor": "plugins/deep-goal/HOSTS.md:26 (## Model mix) - claim false",
+   "verdict": "drifted",
+   "round": 3
+  },
+  {
+   "subsystem": "directives",
+   "anchor": "plugins/deep-skills/directives/README.md:28 (## Lifecycle (the gates)) - claim false",
+   "verdict": "drifted",
+   "round": 3
+  },
+  {
+   "subsystem": "directives",
+   "anchor": "plugins/deep-goal/directives/README.md:5 (v1: this registry ships EMPTY) - claim false",
+   "verdict": "drifted",
+   "round": 3
+  },
+  {
+   "subsystem": "deep-bugfix",
+   "anchor": "plugins/deep-skills/skills/deep-bugfix/references/containment.md:19 (## Escalation: exported/shared symbol \u21d2 2 hops) - claim false",
+   "verdict": "drifted",
+   "round": 3
+  }
+ ],
+ "undocumented": [
+  {
+   "subsystem": "deep-bugfix",
+   "path": "plugins/deep-skills/skills/deep-bugfix/",
+   "first_seen_round": 2
+  },
+  {
+   "subsystem": "deep-goal",
+   "path": "plugins/deep-goal/",
+   "first_seen_round": 2
+  },
+  {
+   "subsystem": "shared-references",
+   "path": "scripts/check-shared.sh",
+   "first_seen_round": 2
+  },
+  {
+   "subsystem": "packaging",
+   "path": ".claude-plugin/marketplace.json",
+   "first_seen_round": 2
+  },
+  {
+   "subsystem": "packaging",
+   "path": "README.md",
+   "first_seen_round": 3
+  },
+  {
+   "subsystem": "shared-references",
+   "path": "plugins/deep-goal/skills/deep-goal/scripts/mix-launch.py",
+   "first_seen_round": 3
+  },
+  {
+   "subsystem": "shared-references",
+   "path": "plugins/deep-skills/skills/deep-bugfix/scripts/mix-launch.py",
+   "first_seen_round": 3
+  },
+  {
+   "subsystem": "shared-references",
+   "path": "plugins/deep-skills/skills/deep-code-review/scripts/mix-launch.py",
+   "first_seen_round": 3
+  },
+  {
+   "subsystem": "shared-references",
+   "path": "plugins/deep-skills/skills/deep-docs/scripts/mix-launch.py",
+   "first_seen_round": 3
+  },
+  {
+   "subsystem": "shared-references",
+   "path": "plugins/deep-skills/skills/deep-implement/scripts/mix-launch.py",
+   "first_seen_round": 3
+  },
+  {
+   "subsystem": "shared-references",
+   "path": "plugins/deep-skills/skills/deep-plan-review/scripts/mix-launch.py",
+   "first_seen_round": 3
+  },
+  {
+   "subsystem": "shared-references",
+   "path": "plugins/deep-skills/skills/deep-plan/scripts/mix-launch.py",
+   "first_seen_round": 3
+  }
+ ],
+ "churn": [
+  {
+   "subsystem": "deep-plan",
+   "rounds_touched": 3
+  },
+  {
+   "subsystem": "deep-plan-review",
+   "rounds_touched": 3
+  },
+  {
+   "subsystem": "deep-implement",
+   "rounds_touched": 3
+  },
+  {
+   "subsystem": "deep-code-review",
+   "rounds_touched": 3
+  },
+  {
+   "subsystem": "deep-bugfix",
+   "rounds_touched": 2
+  },
+  {
+   "subsystem": "deep-docs",
+   "rounds_touched": 3
+  },
+  {
+   "subsystem": "deep-goal",
+   "rounds_touched": 2
+  },
+  {
+   "subsystem": "shared-references",
+   "rounds_touched": 2
+  },
+  {
+   "subsystem": "directives",
+   "rounds_touched": 2
+  },
+  {
+   "subsystem": "packaging",
+   "rounds_touched": 2
+  }
+ ]
 }

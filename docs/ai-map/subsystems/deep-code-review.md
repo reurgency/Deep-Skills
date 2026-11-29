@@ -3,62 +3,58 @@
 
 # deep-code-review
 
-> **Load when:** editing or invoking /deep-code-review (review, --multi-agent, --mega, --triage, --fix), finding/severity shape, or its artifacts · **~tokens:** ~1.6k est
+> **Load when:** editing or invoking deep-code-review, its review modes, mixed-family helpers, findings, triage, or artifacts · **~tokens:** ~1.5k est
 > **Deep ref:** [references/deep-code-review.md](../references/deep-code-review.md)
 
 ## Purpose
 
-Independent review of implemented code by fresh agents (never given the implementation transcript); emits evidence-backed findings, all left `open`, and never edits source or the plan. - `plugins/deep-skills/skills/deep-code-review/SKILL.md:9 (# DeepCodeReview)`
+Review implemented code independently with fresh agents, evidence-backed findings and attention to last-mile behavior. The review leaves findings open and does not edit source or the plan. - `plugins/deep-skills/skills/deep-code-review/SKILL.md:7 (# DeepCodeReview)`; `plugins/deep-skills/skills/deep-code-review/SKILL.md:13 (## Core principle: independence + the last mile)`
 
 ## Entry points
 
-- `/deep-code-review [branch/PR/diff/folder] --multi-agent --mega --max=<level> --triage [--auto-accept-min=<sev>] --fix` - `plugins/deep-skills/skills/deep-code-review/SKILL.md:4 (argument-hint)`
-- `--triage` is a separate step run over the latest `open` findings - `plugins/deep-skills/skills/deep-code-review/SKILL.md:93 (### 7. Triage & fix routing)`
+- `/deep-code-review` accepts a branch, PR, diff or paths; flags include `--multi-agent`, `--mega`, `--max`, `--mix`, `--triage` and `--fix`. Natural-language equivalents are accepted. - `plugins/deep-skills/skills/deep-code-review/SKILL.md:46 (### 1. Resolve scope - and state it)`; `plugins/deep-skills/skills/deep-code-review/SKILL.md:113 (## Flags)`
+- `--triage` separately processes the latest open findings and routes accepted findings to `/deep-bugfix`, with a plan fix-phase fallback. - `plugins/deep-skills/skills/deep-code-review/SKILL.md:92 (### 7. Triage & fix routing - a separate, opt-in step (`--triage`))`
 
 ## Key types
 
-- Finding (id CR-NNN, lens, dimension, severity 1-10, tier, evidence, status, verification) - `plugins/deep-skills/skills/deep-code-review/references/findings-and-severity.md:7 (## Finding shape)`
-- `findings.json` (`effort`, `scope`, `reviewed`, `mode`, `findings[]`) - `plugins/deep-skills/skills/deep-code-review/templates/finding.json:7 ("findings")`
-- Tiers 9-10 Blocker, 7-8 Major, 5-6 Minor, 1-4 Nit; numeric is canonical - `plugins/deep-skills/skills/deep-code-review/references/findings-and-severity.md:24 (## Severity scale and tier mapping)`
+- Findings have stable CR ids, lens, dimension, verification, numeric severity, tier, evidence, recommendation and status; `findings.json` also records effort, scope, date and mode. - `plugins/deep-skills/skills/deep-code-review/references/findings-and-severity.md:5 (## Finding shape)`; `plugins/deep-skills/skills/deep-code-review/templates/finding.json:7 ("findings": [)`
+- Severity is canonical on a 1–10 scale: Blocker 9–10, Major 7–8, Minor 5–6 and Nit 1–4. - `plugins/deep-skills/skills/deep-code-review/references/findings-and-severity.md:20 (## Severity scale and tier mapping)`
 
 ## Invariants
 
-- Review run writes only `.deep-skills/<effort>/04-Code-Review/` plus manifest; never plan or Deferreds - `plugins/deep-skills/skills/deep-code-review/SKILL.md:128 (## Guardrails)`
-- Every finding needs evidence (path:line, symbol, or observed) - `plugins/deep-skills/skills/deep-code-review/references/findings-and-severity.md:5 (## Finding shape)`
-- Ask the user on any scope ambiguity; state resolved scope before launching agents - `plugins/deep-skills/skills/deep-code-review/references/scope-resolution.md:1 (# Scope resolution - what are we diffing?)`
-- Lint/typecheck/tests are scripts, never agents - `plugins/deep-skills/skills/deep-code-review/references/deterministic-prepass.md:1 (# Deterministic pre-pass - tools, not agents)`; never read `.env` - `plugins/deep-skills/skills/deep-code-review/references/deterministic-prepass.md:17 (## Discovering the host project's commands)`
-- Set model explicitly per agent launch from the model map; no small models - `plugins/deep-skills/skills/deep-code-review/SKILL.md:126 (## Guardrails)`
-- Verification floor sev >=5; refuted go to an appendix, not dropped - `plugins/deep-skills/skills/deep-code-review/references/multi-agent.md:73 (## Stage C)`
-- Blockers always auto-accept at triage; nothing is auto-rejected - `plugins/deep-skills/skills/deep-code-review/references/findings-and-severity.md:64 (## Auto-policy triage)`
-- Re-review appends fresh CR ids and preserves prior statuses - `plugins/deep-skills/skills/deep-code-review/references/findings-and-severity.md:85 (## Re-review rounds)`
+- Resolve and state scope before launching; ask on ambiguity. Fresh reviewers receive the diff and plan, never the implementation transcript. - `plugins/deep-skills/skills/deep-code-review/references/scope-resolution.md:30 (## The always-state-resolved-scope rule)`; `plugins/deep-skills/skills/deep-code-review/SKILL.md:13 (## Core principle: independence + the last mile)`
+- Review artifacts go to `04-Code-Review/` and the manifest is updated; review does not edit the plan or Deferreds. Evidence is required for every finding. - `plugins/deep-skills/skills/deep-code-review/SKILL.md:77 (### 6. Findings & report - the review run stops here)`; `plugins/deep-skills/skills/deep-code-review/references/findings-and-severity.md:5 (## Finding shape)`
+- Lint, typecheck and tests run as deterministic tools; command discovery never reads secrets. - `plugins/deep-skills/skills/deep-code-review/SKILL.md:61 (### 3. Deterministic pre-pass)`; `plugins/deep-skills/skills/deep-code-review/references/deterministic-prepass.md:17 (## Discovering the host project's commands)`
+- Models are explicitly bound per helper. `--mix` changes helper family, while synthesis remains on the base session; mixed helpers disclose vendor and external spend. - `plugins/deep-skills/skills/deep-code-review/references/multi-agent.md:22 (### Model tier resolution - read this before launching anything)`; `plugins/deep-skills/skills/deep-code-review/references/multi-agent.md:35 (### Helper family (`--mix`) - launch-site rule)`
+- Multi-agent candidates at severity 5 or above get adversarial verification; refuted candidates remain in an appendix. - `plugins/deep-skills/skills/deep-code-review/references/multi-agent.md:88 (## Stage C - Adversarial verification (severity-gated, model-tiered, streamed))`
+- Triage always accepts Blockers; automatic policy defers below-threshold findings rather than rejecting them. Re-review appends new IDs and preserves prior statuses. - `plugins/deep-skills/skills/deep-code-review/references/findings-and-severity.md:64 (## Auto-policy triage - `--triage --auto-accept-min=<severity>`)`; `plugins/deep-skills/skills/deep-code-review/references/findings-and-severity.md:81 (## Re-review rounds - append semantics (canonical))`
 
 ## Data-flow summary
 
-- Default: scope -> effort home -> pre-pass -> situational match -> one 4-lens agent -> report/findings/certificate - `plugins/deep-skills/skills/deep-code-review/SKILL.md:46 (### 1. Resolve scope - and state it)` -> `plugins/deep-skills/skills/deep-code-review/SKILL.md:80 (### 6. Findings & report)`
-- `--multi-agent`: Stage 0 script -> A eight finders -> B dedup -> C verifiers -> D synthesis - `plugins/deep-skills/skills/deep-code-review/references/multi-agent.md:11 (## Stage 0)` -> `plugins/deep-skills/skills/deep-code-review/references/multi-agent.md:106 (## Stage D)`
-- Triage: accepted set -> `/deep-bugfix` (fallback: fix-phase in plan for `/deep-implement`) - `plugins/deep-skills/skills/deep-code-review/SKILL.md:97 (### 7. Triage & fix routing)`
+- Scope → effort home → pre-pass → situational checks → one four-lens review agent → report, findings and certificate. - `plugins/deep-skills/skills/deep-code-review/SKILL.md:46 (### 1. Resolve scope - and state it)` → `plugins/deep-skills/skills/deep-code-review/SKILL.md:77 (### 6. Findings & report - the review run stops here)`
+- Multi-agent: scripted setup → eight finders → deduplication → verifiers → script-assisted synthesis. - `plugins/deep-skills/skills/deep-code-review/references/multi-agent.md:11 (## Stage 0 - Scripted setup (deterministic; before and alongside agents))` → `plugins/deep-skills/skills/deep-code-review/references/multi-agent.md:121 (## Stage D - Synthesis (script-assembled; the model writes only the judgment))`
+- Opt-in triage → accepted set → bugfix, or plan fix-phase fallback. - `plugins/deep-skills/skills/deep-code-review/SKILL.md:92 (### 7. Triage & fix routing - a separate, opt-in step (`--triage`))`
 
 ## Anchors
 
 | Claim | Anchor |
 |---|---|
-| purpose | `plugins/deep-skills/skills/deep-code-review/SKILL.md:9 (# DeepCodeReview)` |
-| entry flags | `plugins/deep-skills/skills/deep-code-review/SKILL.md:4 (argument-hint)` |
-| triage entry | `plugins/deep-skills/skills/deep-code-review/SKILL.md:93 (### 7. Triage & fix routing)` |
-| finding shape | `plugins/deep-skills/skills/deep-code-review/references/findings-and-severity.md:7 (## Finding shape)` |
-| findings.json | `plugins/deep-skills/skills/deep-code-review/templates/finding.json:7 ("findings")` |
-| tiers | `plugins/deep-skills/skills/deep-code-review/references/findings-and-severity.md:24 (## Severity scale and tier mapping)` |
-| write boundary | `plugins/deep-skills/skills/deep-code-review/SKILL.md:128 (## Guardrails)` |
-| evidence rule | `plugins/deep-skills/skills/deep-code-review/references/findings-and-severity.md:5 (## Finding shape)` |
-| scope ask | `plugins/deep-skills/skills/deep-code-review/references/scope-resolution.md:1 (# Scope resolution - what are we diffing?)` |
-| prepass tools | `plugins/deep-skills/skills/deep-code-review/references/deterministic-prepass.md:1 (# Deterministic pre-pass - tools, not agents)` |
-| prepass never reads .env | `plugins/deep-skills/skills/deep-code-review/references/deterministic-prepass.md:17 (## Discovering the host project's commands)` |
-| model explicit | `plugins/deep-skills/skills/deep-code-review/SKILL.md:126 (## Guardrails)` |
-| verify floor | `plugins/deep-skills/skills/deep-code-review/references/multi-agent.md:73 (## Stage C)` |
-| blockers auto-accept | `plugins/deep-skills/skills/deep-code-review/references/findings-and-severity.md:64 (## Auto-policy triage)` |
-| re-review | `plugins/deep-skills/skills/deep-code-review/references/findings-and-severity.md:85 (## Re-review rounds)` |
-| default flow | `plugins/deep-skills/skills/deep-code-review/SKILL.md:46 (### 1. Resolve scope - and state it)` |
-| report step | `plugins/deep-skills/skills/deep-code-review/SKILL.md:80 (### 6. Findings & report)` |
-| stage 0 | `plugins/deep-skills/skills/deep-code-review/references/multi-agent.md:11 (## Stage 0)` |
-| stage D | `plugins/deep-skills/skills/deep-code-review/references/multi-agent.md:106 (## Stage D)` |
-| triage routing | `plugins/deep-skills/skills/deep-code-review/SKILL.md:97 (### 7. Triage & fix routing)` |
+| Purpose | `plugins/deep-skills/skills/deep-code-review/SKILL.md:7 (# DeepCodeReview)` |
+| Independence | `plugins/deep-skills/skills/deep-code-review/SKILL.md:13 (## Core principle: independence + the last mile)` |
+| Scope | `plugins/deep-skills/skills/deep-code-review/SKILL.md:46 (### 1. Resolve scope - and state it)` |
+| Scope disclosure | `plugins/deep-skills/skills/deep-code-review/references/scope-resolution.md:30 (## The always-state-resolved-scope rule)` |
+| Flags | `plugins/deep-skills/skills/deep-code-review/SKILL.md:113 (## Flags)` |
+| Triage and routing | `plugins/deep-skills/skills/deep-code-review/SKILL.md:92 (### 7. Triage & fix routing - a separate, opt-in step (`--triage`))` |
+| Finding shape | `plugins/deep-skills/skills/deep-code-review/references/findings-and-severity.md:5 (## Finding shape)` |
+| Findings record | `plugins/deep-skills/skills/deep-code-review/templates/finding.json:7 ("findings": [)` |
+| Severity | `plugins/deep-skills/skills/deep-code-review/references/findings-and-severity.md:20 (## Severity scale and tier mapping)` |
+| Review artifacts | `plugins/deep-skills/skills/deep-code-review/SKILL.md:77 (### 6. Findings & report - the review run stops here)` |
+| Pre-pass | `plugins/deep-skills/skills/deep-code-review/SKILL.md:61 (### 3. Deterministic pre-pass)` |
+| Command discovery | `plugins/deep-skills/skills/deep-code-review/references/deterministic-prepass.md:17 (## Discovering the host project's commands)` |
+| Model binding | `plugins/deep-skills/skills/deep-code-review/references/multi-agent.md:22 (### Model tier resolution - read this before launching anything)` |
+| Mixed helpers | `plugins/deep-skills/skills/deep-code-review/references/multi-agent.md:35 (### Helper family (`--mix`) - launch-site rule)` |
+| Verification | `plugins/deep-skills/skills/deep-code-review/references/multi-agent.md:88 (## Stage C - Adversarial verification (severity-gated, model-tiered, streamed))` |
+| Auto-triage | `plugins/deep-skills/skills/deep-code-review/references/findings-and-severity.md:64 (## Auto-policy triage - `--triage --auto-accept-min=<severity>`)` |
+| Re-review | `plugins/deep-skills/skills/deep-code-review/references/findings-and-severity.md:81 (## Re-review rounds - append semantics (canonical))` |
+| Multi-agent setup | `plugins/deep-skills/skills/deep-code-review/references/multi-agent.md:11 (## Stage 0 - Scripted setup (deterministic; before and alongside agents))` |
+| Synthesis | `plugins/deep-skills/skills/deep-code-review/references/multi-agent.md:121 (## Stage D - Synthesis (script-assembled; the model writes only the judgment))` |

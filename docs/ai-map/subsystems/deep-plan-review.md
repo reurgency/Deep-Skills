@@ -3,69 +3,60 @@
 
 # deep-plan-review
 
-> **Load when:** editing or invoking /deep-plan-review (plan critique by fresh agents, multi-agent fan-out, review report format) · **~tokens:** ~1.8k est
+> **Load when:** editing or invoking /deep-plan-review, its review agents, mix routing, or report format · **~tokens:** ~2.1k est
 
 ## Purpose
 
-Skill that reviews a finished plan with fresh, codebase-aware agents that never see the planning transcript, then records findings back into the plan. Review only, never edits source. - `plugins/deep-skills/skills/deep-plan-review/SKILL.md:9 (# DeepPlanReview)`
+Independently critique a finished plan against the user’s preferences and the codebase, then record findings for resolution before implementation. The skill does not implement or edit source. - `plugins/deep-skills/skills/deep-plan-review/SKILL.md:7 (# DeepPlanReview)`
 
 ## Entry points
 
-- `/deep-plan-review` (path arg, or latest plan); natural-language triggers primary - `plugins/deep-skills/skills/deep-plan-review/SKILL.md:4 (argument-hint)`
-- `--multi-agent` or `/multi-agent` escalates to parallel mode - `plugins/deep-skills/skills/deep-plan-review/SKILL.md:42 (## In-session commands)`
-- `--max=<smartest|smarter|smart>` caps helper-agent model level - `plugins/deep-skills/skills/deep-plan-review/SKILL.md:50 (## Flags)`
-- `/columbo` optional completeness gut check, runs on the stage tier - `plugins/deep-skills/skills/deep-plan-review/SKILL.md:43 (## In-session commands)`
-- Startup: runs `scripts/load-active-cards.sh deep-plan-review`; printed directives are hard requirements - `plugins/deep-skills/skills/deep-plan-review/SKILL.md:18 (## Directive cards (Deep-Learn))`
-- Plan resolution order: explicit path, conversation, latest `.deep-skills/*/01-Plan/plan.md` - `plugins/deep-skills/skills/deep-plan-review/SKILL.md:55 (### 1. Locate the plan)`
+- `/deep-plan-review` and natural-language requests review a plan; the plan is selected from an explicit path, conversation context, or the latest effort plan. - `plugins/deep-skills/skills/deep-plan-review/SKILL.md:55 (### 1. Locate the plan)`
+- `--multi-agent` or `/multi-agent` enables parallel review; `/columbo` adds an optional completeness check. - `plugins/deep-skills/skills/deep-plan-review/SKILL.md:38 (## In-session commands)`
+- `--max=<smartest|smarter|smart>` caps helper level; `--mix=<claude|gpt|grok|multi|off>` selects a helper family. Natural-language forms are also accepted. - `plugins/deep-skills/skills/deep-plan-review/SKILL.md:45 (## Flags)`
+- Startup loads active Deep-Learn directive cards and treats their output as requirements. - `plugins/deep-skills/skills/deep-plan-review/SKILL.md:13 (## Directive cards (Deep-Learn))`
 
 ## Key types
 
-- Two lenses: A user alignment (4 dims), B codebase alignment (6 dims, incl. behavioral completeness) - `plugins/deep-skills/skills/deep-plan-review/references/review-dimensions.md:5 (## Lens A - User alignment)`
-- Finding: Severity Blocker/Major/Minor/Nit, Lens, Title, Evidence, Impact, Recommendation - `plugins/deep-skills/skills/deep-plan-review/references/findings-format.md:14 (## Finding fields)`
-- Review report template (header carries Base, Max, Models) - `plugins/deep-skills/skills/deep-plan-review/templates/review-report.md:8 (> **Base:**)`
-- Agent roster: codebase-duplication, patterns-and-practices, user-alignment, coherence-conflicts, synthesis - `plugins/deep-skills/skills/deep-plan-review/references/multi-agent.md:5 (## Fan-out)`
+- Two lenses cover user alignment and codebase alignment, including behavioral completeness. - `plugins/deep-skills/skills/deep-plan-review/references/review-dimensions.md:5 (## Lens A - User alignment)`; `plugins/deep-skills/skills/deep-plan-review/references/review-dimensions.md:14 (## Lens B - Codebase alignment)`
+- Findings carry severity, lens, title, evidence, impact, and recommendation. - `plugins/deep-skills/skills/deep-plan-review/references/findings-format.md:14 (## Finding fields)`
+- The report records per-lens verdicts, findings and statuses, plus base, max, models, and, when mixed, helper family and external spend. - `plugins/deep-skills/skills/deep-plan-review/templates/review-report.md:5 (# Review Report - <effort-name>)`
+- The parallel roster covers duplication, patterns, user alignment, and coherence; synthesis may be delegated only when mix is off. - `plugins/deep-skills/skills/deep-plan-review/references/multi-agent.md:5 (## Fan-out)`; `plugins/deep-skills/skills/deep-plan-review/references/multi-agent.md:25 (## Helper family (\`--mix\`) - launch-site rule)`
 
 ## Invariants
 
-- Review only: never modify source or implement; only the plan document may be edited - `plugins/deep-skills/skills/deep-plan-review/SKILL.md:79 (## Guardrails)`
-- Fresh agents get plan, lenses, codebase access, preference pointers, but not the planning transcript - `plugins/deep-skills/skills/deep-plan-review/SKILL.md:61 (### 3. Dispatch the review)`
-- Every agent model is resolved from the model map and passed explicitly per launch, even for `Explore`; never a host default or small model - `plugins/deep-skills/skills/deep-plan-review/SKILL.md:82 (## Guardrails)`
-- user-alignment stays on the stage tier; other dimensions run one tier down, floor `smart` - `plugins/deep-skills/skills/deep-plan-review/references/multi-agent.md:5 (## Fan-out)`
-- Findings must cite evidence; a clean lens is reported clean, not padded - `plugins/deep-skills/skills/deep-plan-review/SKILL.md:80 (## Guardrails)`
-- Parallelism capped at 2-4 agents - `plugins/deep-skills/skills/deep-plan-review/references/multi-agent.md:38 (## Caution)`; launched in one message - `plugins/deep-skills/skills/deep-plan-review/references/multi-agent.md:9 (## Fan-out)`
-- Strip each agent's trailing `MODEL:` line before dedupe; it goes in the report header - `plugins/deep-skills/skills/deep-plan-review/references/multi-agent.md:25 (## Synthesis)`
+- Fresh reviewers receive the plan, lenses, codebase access, and preference pointers, but not the planning transcript. - `plugins/deep-skills/skills/deep-plan-review/SKILL.md:61 (### 3. Dispatch the review)`
+- Every agent model is resolved and set explicitly. User alignment uses the review stage tier; the other dimensions use one tier down, with a `smart` floor. - `plugins/deep-skills/skills/deep-plan-review/SKILL.md:79 (## Guardrails)`; `plugins/deep-skills/skills/deep-plan-review/references/multi-agent.md:5 (## Fan-out)`
+- Parallel review is bounded to two to four agents, including external jobs. Mixed synthesis stays in the base session. - `plugins/deep-skills/skills/deep-plan-review/references/multi-agent.md:25 (## Helper family (\`--mix\`) - launch-site rule)`; `plugins/deep-skills/skills/deep-plan-review/references/multi-agent.md:51 (## Caution)`
+- Findings need evidence; clean lenses are reported as clean. Strip each agent’s trailing `MODEL:` line before deduplication and record the model in the report header. - `plugins/deep-skills/skills/deep-plan-review/SKILL.md:79 (## Guardrails)`; `plugins/deep-skills/skills/deep-plan-review/references/multi-agent.md:40 (## Synthesis)`
 
 ## Data-flow summary
 
-- Locate plan, choose mode, dispatch single or parallel agents, present by severity - `plugins/deep-skills/skills/deep-plan-review/SKILL.md:55 (### 1. Locate the plan)` → `plugins/deep-skills/skills/deep-plan-review/SKILL.md:66 (### 4. Present findings)`
-- Write full report to `.deep-skills/<effort>/02-Plan-Review/review.md`, create manifest if absent, add Review Findings summary to plan, route deferrals to the plan's Deferreds ledger, update manifest status - `plugins/deep-skills/skills/deep-plan-review/SKILL.md:70 (### 5. Record the review)`
-- Stage model comes from `stages.<max>.plan-review` in the model map (shared refs, not documented here) - `plugins/deep-skills/skills/deep-plan-review/SKILL.md:63 (### 3. Dispatch the review)`
-- Upstream /deep-plan produces the plan; downstream /deep-implement consumes it - `plugins/deep-skills/skills/deep-plan-review/SKILL.md:11 (# DeepPlanReview)`
+- Locate and read the plan → choose single or parallel mode → dispatch fresh reviewers → present findings by severity. - `plugins/deep-skills/skills/deep-plan-review/SKILL.md:55 (### 1. Locate the plan)`; `plugins/deep-skills/skills/deep-plan-review/SKILL.md:61 (### 3. Dispatch the review)`; `plugins/deep-skills/skills/deep-plan-review/SKILL.md:67 (### 4. Present findings)`
+- For every helper, `DEEP_MIX_CHILD` disables mix; otherwise resolve the flag, merged map default, or off. Detect the family CLI; when mix is on, announce the vendor before launch and clean up once. Same-family helpers stay in-session. - `plugins/deep-skills/skills/deep-plan-review/references/multi-agent.md:25 (## Helper family (\`--mix\`) - launch-site rule)`
+- For another family, resolve each tier, then use the shared launcher’s `run` or `batch` in read mode. Supply the plan and outside-repo preference sources as inputs or inline; use the named snapshot instead of a repo override when deep-goal supplies one. - `plugins/deep-skills/skills/deep-plan-review/references/multi-agent.md:25 (## Helper family (\`--mix\`) - launch-site rule)`
+- Parse completed reports and model metadata; retry inaccessible or failed helpers through the prescribed fallback, retain failed result folders, and sum external usage in the report. - `plugins/deep-skills/skills/deep-plan-review/references/multi-agent.md:25 (## Helper family (\`--mix\`) - launch-site rule)`
+- Write the full review and plan summary, apply accepted plan fixes with the user’s go-ahead, record deferrals, and update the manifest before handing off to implementation. - `plugins/deep-skills/skills/deep-plan-review/SKILL.md:70 (### 5. Record the review)`; `plugins/deep-skills/skills/deep-plan-review/SKILL.md:76 (### 6. Hand off)`
 
 ## Anchors
 
 | Claim | Anchor |
 |---|---|
-| purpose | `plugins/deep-skills/skills/deep-plan-review/SKILL.md:9 (# DeepPlanReview)` |
-| invocation | `plugins/deep-skills/skills/deep-plan-review/SKILL.md:4 (argument-hint)` |
-| multi-agent cmd | `plugins/deep-skills/skills/deep-plan-review/SKILL.md:42 (## In-session commands)` |
-| max flag | `plugins/deep-skills/skills/deep-plan-review/SKILL.md:50 (## Flags)` |
-| columbo | `plugins/deep-skills/skills/deep-plan-review/SKILL.md:43 (## In-session commands)` |
-| cards script | `plugins/deep-skills/skills/deep-plan-review/SKILL.md:18 (## Directive cards (Deep-Learn))` |
-| plan resolution | `plugins/deep-skills/skills/deep-plan-review/SKILL.md:55 (### 1. Locate the plan)` |
-| lenses | `plugins/deep-skills/skills/deep-plan-review/references/review-dimensions.md:5 (## Lens A - User alignment)` |
-| finding fields | `plugins/deep-skills/skills/deep-plan-review/references/findings-format.md:14 (## Finding fields)` |
-| report template | `plugins/deep-skills/skills/deep-plan-review/templates/review-report.md:8 (> **Base:**)` |
-| roster | `plugins/deep-skills/skills/deep-plan-review/references/multi-agent.md:5 (## Fan-out)` |
-| review only | `plugins/deep-skills/skills/deep-plan-review/SKILL.md:79 (## Guardrails)` |
-| no transcript | `plugins/deep-skills/skills/deep-plan-review/SKILL.md:61 (### 3. Dispatch the review)` |
-| explicit model | `plugins/deep-skills/skills/deep-plan-review/SKILL.md:82 (## Guardrails)` |
-| tier split | `plugins/deep-skills/skills/deep-plan-review/references/multi-agent.md:5 (## Fan-out)` |
-| evidence rule | `plugins/deep-skills/skills/deep-plan-review/SKILL.md:80 (## Guardrails)` |
-| agent cap | `plugins/deep-skills/skills/deep-plan-review/references/multi-agent.md:38 (## Caution)` |
-| one-message launch | `plugins/deep-skills/skills/deep-plan-review/references/multi-agent.md:9 (## Fan-out)` |
-| MODEL strip | `plugins/deep-skills/skills/deep-plan-review/references/multi-agent.md:25 (## Synthesis)` |
-| present | `plugins/deep-skills/skills/deep-plan-review/SKILL.md:66 (### 4. Present findings)` |
-| record | `plugins/deep-skills/skills/deep-plan-review/SKILL.md:70 (### 5. Record the review)` |
-| stage tier | `plugins/deep-skills/skills/deep-plan-review/SKILL.md:63 (### 3. Dispatch the review)` |
-| series | `plugins/deep-skills/skills/deep-plan-review/SKILL.md:11 (# DeepPlanReview)` |
+| Purpose | `plugins/deep-skills/skills/deep-plan-review/SKILL.md:7 (# DeepPlanReview)` |
+| Plan selection | `plugins/deep-skills/skills/deep-plan-review/SKILL.md:55 (### 1. Locate the plan)` |
+| Commands | `plugins/deep-skills/skills/deep-plan-review/SKILL.md:38 (## In-session commands)` |
+| Flags | `plugins/deep-skills/skills/deep-plan-review/SKILL.md:45 (## Flags)` |
+| Directive cards | `plugins/deep-skills/skills/deep-plan-review/SKILL.md:13 (## Directive cards (Deep-Learn))` |
+| User lens | `plugins/deep-skills/skills/deep-plan-review/references/review-dimensions.md:5 (## Lens A - User alignment)` |
+| Codebase lens | `plugins/deep-skills/skills/deep-plan-review/references/review-dimensions.md:14 (## Lens B - Codebase alignment)` |
+| Finding fields | `plugins/deep-skills/skills/deep-plan-review/references/findings-format.md:14 (## Finding fields)` |
+| Report | `plugins/deep-skills/skills/deep-plan-review/templates/review-report.md:5 (# Review Report - <effort-name>)` |
+| Roster and tiers | `plugins/deep-skills/skills/deep-plan-review/references/multi-agent.md:5 (## Fan-out)` |
+| Mix launch and results | `plugins/deep-skills/skills/deep-plan-review/references/multi-agent.md:25 (## Helper family (\`--mix\`) - launch-site rule)` |
+| Dispatch | `plugins/deep-skills/skills/deep-plan-review/SKILL.md:61 (### 3. Dispatch the review)` |
+| Guardrails | `plugins/deep-skills/skills/deep-plan-review/SKILL.md:79 (## Guardrails)` |
+| Agent cap | `plugins/deep-skills/skills/deep-plan-review/references/multi-agent.md:51 (## Caution)` |
+| Synthesis | `plugins/deep-skills/skills/deep-plan-review/references/multi-agent.md:40 (## Synthesis)` |
+| Presentation | `plugins/deep-skills/skills/deep-plan-review/SKILL.md:67 (### 4. Present findings)` |
+| Recording | `plugins/deep-skills/skills/deep-plan-review/SKILL.md:70 (### 5. Record the review)` |
+| Handoff | `plugins/deep-skills/skills/deep-plan-review/SKILL.md:76 (### 6. Hand off)` |

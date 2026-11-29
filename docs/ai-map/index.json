@@ -1,454 +1,462 @@
 {
-  "_doc": "deep-docs machine index; see references/index-and-coverage.md",
-  "generated": {
-    "indexed_against_commit": "d575719d93a069e32b281857f6727579083eaae4",
-    "tool_version": "deep-docs/0.3.0"
+ "_doc": "deep-docs machine index; see references/index-and-coverage.md",
+ "generated": {
+  "indexed_against_commit": "26f6c396b998cd9f9890a9b712375535a5f0e37c",
+  "tool_version": "deep-docs/0.4.0"
+ },
+ "entries": [
+  {
+   "concept": "deep-plan",
+   "doc": "subsystems/deep-plan.md",
+   "anchor": {
+    "path": "plugins/deep-skills/skills/deep-plan/SKILL.md",
+    "line": 7,
+    "symbol": "# DeepPlan"
+   },
+   "token_est": 2527,
+   "load_when": "editing or invoking the /deep-plan planning skill, its flags, helper launches, in-session commands, or plan template",
+   "trust": "anchored"
   },
-  "entries": [
-    {
-      "concept": "deep-plan",
-      "doc": "subsystems/deep-plan.md",
-      "anchor": {
-        "path": "plugins/deep-skills/skills/deep-plan/SKILL.md",
-        "line": 9,
-        "symbol": "# DeepPlan"
-      },
-      "token_est": 2447,
-      "load_when": "editing or invoking the /deep-plan planning skill, its flags, in-session commands, or plan template",
-      "trust": "anchored"
-    },
-    {
-      "concept": "deep-plan-review",
-      "doc": "subsystems/deep-plan-review.md",
-      "anchor": {
-        "path": "plugins/deep-skills/skills/deep-plan-review/SKILL.md",
-        "line": 9,
-        "symbol": "# DeepPlanReview"
-      },
-      "token_est": 1764,
-      "load_when": "editing or invoking /deep-plan-review (plan critique by fresh agents, multi-agent fan-out, review report format)",
-      "trust": "anchored"
-    },
-    {
-      "concept": "deep-implement",
-      "doc": "subsystems/deep-implement.md",
-      "anchor": {
-        "path": "plugins/deep-skills/skills/deep-implement/SKILL.md",
-        "line": 11,
-        "symbol": "# DeepImplement"
-      },
-      "token_est": 1757,
-      "load_when": "editing or invoking /deep-implement (phase loop, validation, commit/hand-off, modes)",
-      "trust": "anchored"
-    },
-    {
-      "concept": "deep-implement (deep reference)",
-      "doc": "references/deep-implement.md",
-      "anchor": {
-        "path": "plugins/deep-skills/skills/deep-implement/references/phase-execution.md",
-        "line": 5,
-        "symbol": "Default"
-      },
-      "token_est": 705,
-      "load_when": "tracing deep-implement flows hop by hop",
-      "trust": "anchored"
-    },
-    {
-      "concept": "deep-code-review",
-      "doc": "subsystems/deep-code-review.md",
-      "anchor": {
-        "path": "plugins/deep-skills/skills/deep-code-review/SKILL.md",
-        "line": 9,
-        "symbol": "# DeepCodeReview"
-      },
-      "token_est": 1600,
-      "load_when": "editing or invoking /deep-code-review (review, --multi-agent, --mega, --triage, --fix), finding/severity shape, or its artifacts",
-      "trust": "anchored"
-    },
-    {
-      "concept": "deep-code-review (deep reference)",
-      "doc": "references/deep-code-review.md",
-      "anchor": {
-        "path": "plugins/deep-skills/skills/deep-code-review/references/scope-resolution.md",
-        "line": 30,
-        "symbol": "## The always-state-resolved-scope rule"
-      },
-      "token_est": 970,
-      "load_when": "tracing deep-code-review flows hop by hop",
-      "trust": "anchored"
-    },
-    {
-      "concept": "deep-bugfix",
-      "doc": "subsystems/deep-bugfix.md",
-      "anchor": {
-        "path": "plugins/deep-skills/skills/deep-bugfix/SKILL.md",
-        "line": 3,
-        "symbol": "description"
-      },
-      "token_est": 2079,
-      "load_when": "editing or debugging the /deep-bugfix skill (clustering, diagnose/fix/proof agents, containment, resume rules, round artifacts)",
-      "trust": "anchored"
-    },
-    {
-      "concept": "deep-bugfix (deep reference)",
-      "doc": "references/deep-bugfix.md",
-      "anchor": {
-        "path": "plugins/deep-skills/skills/deep-bugfix/references/intake.md",
-        "line": 13,
-        "symbol": "## The normalized defect shape"
-      },
-      "token_est": 1216,
-      "load_when": "tracing deep-bugfix flows hop by hop",
-      "trust": "anchored"
-    },
-    {
-      "concept": "deep-docs",
-      "doc": "subsystems/deep-docs.md",
-      "anchor": {
-        "path": "plugins/deep-skills/skills/deep-docs/SKILL.md",
-        "line": 7,
-        "symbol": "# DeepDocs"
-      },
-      "token_est": 1334,
-      "load_when": "editing the deep-docs skill, its map pipeline (survey, anchor-verify, place, refresh), or its templates",
-      "trust": "anchored"
-    },
-    {
-      "concept": "deep-docs (deep reference)",
-      "doc": "references/deep-docs.md",
-      "anchor": {
-        "path": "plugins/deep-skills/skills/deep-docs/references/intake-and-scope.md",
-        "line": 36,
-        "symbol": "## Existing-docs quarantine policy"
-      },
-      "token_est": 715,
-      "load_when": "tracing deep-docs flows hop by hop",
-      "trust": "anchored"
-    },
-    {
-      "concept": "deep-goal",
-      "doc": "subsystems/deep-goal.md",
-      "anchor": {
-        "path": "plugins/deep-goal/skills/deep-goal/SKILL.md",
-        "line": 9,
-        "symbol": "# DeepGoal"
-      },
-      "token_est": 2921,
-      "load_when": "changing the /deep-goal conductor: launch/rigor/model resolution, stage dispatch, advance tests, review-fix loop, resume, run report",
-      "trust": "anchored"
-    },
-    {
-      "concept": "deep-goal (deep reference)",
-      "doc": "references/deep-goal.md",
-      "anchor": {
-        "path": "plugins/deep-goal/skills/deep-goal/references/conductor.md",
-        "line": 14,
-        "symbol": "## 1. Launch sequence"
-      },
-      "token_est": 1509,
-      "load_when": "tracing deep-goal flows hop by hop",
-      "trust": "anchored"
-    },
-    {
-      "concept": "shared-references",
-      "doc": "subsystems/shared-references.md",
-      "anchor": {
-        "path": "scripts/check-shared.sh",
-        "line": 4,
-        "symbol": "# Enforces the series-shared-file rule: every shar"
-      },
-      "token_est": 1875,
-      "load_when": "editing model-map.json/.md, host-affordances.md, artifact-structure.md, load-active-cards.sh or check-shared.sh, or tracing how an agent's model is resolved",
-      "trust": "anchored"
-    },
-    {
-      "concept": "shared-references (deep reference)",
-      "doc": "references/shared-references.md",
-      "anchor": {
-        "path": "plugins/deep-skills/skills/deep-code-review/references/model-map.md",
-        "line": 52,
-        "symbol": "Base-tier lookup"
-      },
-      "token_est": 931,
-      "load_when": "tracing shared-references flows hop by hop",
-      "trust": "anchored"
-    },
-    {
-      "concept": "directives",
-      "doc": "subsystems/directives.md",
-      "anchor": {
-        "path": "plugins/deep-skills/directives/README.md",
-        "line": 3,
-        "symbol": "# Directives Registry (Deep-Learn)"
-      },
-      "token_est": 1333,
-      "load_when": "adding, toggling, or debugging Deep-Learn directive cards, the card registries, or the category taxonomy",
-      "trust": "anchored"
-    },
-    {
-      "concept": "packaging",
-      "doc": "subsystems/packaging.md",
-      "anchor": {
-        "path": "plugins/deep-skills/HOSTS.md",
-        "line": 3,
-        "symbol": "# Hosts & distribution"
-      },
-      "token_est": 1351,
-      "load_when": "changing install/marketplace manifests, plugin versions, host support, or the shared-file sweep",
-      "trust": "anchored"
-    },
-    {
-      "concept": "README.md",
-      "doc": "../../docs/Training/README.md",
-      "anchor": {
-        "path": "docs/Training/README.md",
-        "line": 1
-      },
-      "token_est": 3384,
-      "load_when": "need the series curriculum / training entry point",
-      "trust": "external-unverified"
-    },
-    {
-      "concept": "index.md",
-      "doc": "../../docs/Training/design-rationale/index.md",
-      "anchor": {
-        "path": "docs/Training/design-rationale/index.md",
-        "line": 1
-      },
-      "token_est": 2174,
-      "load_when": "need per-skill design rationale",
-      "trust": "external-unverified"
-    },
-    {
-      "concept": "DESIGN-OUTLINE.md",
-      "doc": "../../docs/roadmap/DESIGN-OUTLINE.md",
-      "anchor": {
-        "path": "docs/roadmap/DESIGN-OUTLINE.md",
-        "line": 1
-      },
-      "token_est": 3254,
-      "load_when": "need Deep-Learn design background",
-      "trust": "external-unverified"
-    },
-    {
-      "concept": "DEEP-DOCS-DESIGN.md",
-      "doc": "../../docs/roadmap/DEEP-DOCS-DESIGN.md",
-      "anchor": {
-        "path": "docs/roadmap/DEEP-DOCS-DESIGN.md",
-        "line": 1
-      },
-      "token_est": 2897,
-      "load_when": "need deep-docs design source",
-      "trust": "external-unverified"
-    },
-    {
-      "concept": "DATA-FLOW-CONTRACT.md",
-      "doc": "../../docs/roadmap/DATA-FLOW-CONTRACT.md",
-      "anchor": {
-        "path": "docs/roadmap/DATA-FLOW-CONTRACT.md",
-        "line": 1
-      },
-      "token_est": 813,
-      "load_when": "need DLC-001 seed directive background",
-      "trust": "external-unverified"
-    },
-    {
-      "concept": "README.md",
-      "doc": "../../docs/benchmarks/README.md",
-      "anchor": {
-        "path": "docs/benchmarks/README.md",
-        "line": 1
-      },
-      "token_est": 415,
-      "load_when": "need the benchmark corpus overview",
-      "trust": "external-unverified"
-    },
-    {
-      "concept": "README.md",
-      "doc": "../../website/_shared/README.md",
-      "anchor": {
-        "path": "website/_shared/README.md",
-        "line": 1
-      },
-      "token_est": 1971,
-      "load_when": "editing the marketing site (static pages; shared nav/footer source)",
-      "trust": "external-unverified"
-    }
-  ],
-  "alignment_fingerprint": {
-    "indexed_against_commit": "d575719d93a069e32b281857f6727579083eaae4",
-    "file_set": [
-      ".claude-plugin/marketplace.json",
-      "plugins/deep-goal/.claude-plugin/plugin.json",
-      "plugins/deep-goal/.codex-plugin/plugin.json",
-      "plugins/deep-goal/.cursor-plugin/plugin.json",
-      "plugins/deep-goal/HOSTS.md",
-      "plugins/deep-goal/README.md",
-      "plugins/deep-goal/directives/README.md",
-      "plugins/deep-goal/directives/taxonomy.md",
-      "plugins/deep-goal/directives/toggle.sh",
-      "plugins/deep-goal/skills/deep-goal/SKILL.md",
-      "plugins/deep-goal/skills/deep-goal/references/artifact-structure.md",
-      "plugins/deep-goal/skills/deep-goal/references/conductor.md",
-      "plugins/deep-goal/skills/deep-goal/references/host-affordances.md",
-      "plugins/deep-goal/skills/deep-goal/references/loop-and-budget.md",
-      "plugins/deep-goal/skills/deep-goal/references/model-map.json",
-      "plugins/deep-goal/skills/deep-goal/references/model-map.md",
-      "plugins/deep-goal/skills/deep-goal/references/resume-and-report.md",
-      "plugins/deep-goal/skills/deep-goal/references/rigor-levels.md",
-      "plugins/deep-goal/skills/deep-goal/scripts/load-active-cards.sh",
-      "plugins/deep-goal/skills/deep-goal/templates/pipeline.md",
-      "plugins/deep-goal/skills/deep-goal/templates/rigor-map.json",
-      "plugins/deep-goal/skills/deep-goal/templates/run-report.md",
-      "plugins/deep-goal/skills/deep-goal/templates/stage-briefing.md",
-      "plugins/deep-skills/.claude-plugin/plugin.json",
-      "plugins/deep-skills/.codex-plugin/plugin.json",
-      "plugins/deep-skills/.cursor-plugin/plugin.json",
-      "plugins/deep-skills/HOSTS.md",
-      "plugins/deep-skills/README.md",
-      "plugins/deep-skills/directives/README.md",
-      "plugins/deep-skills/directives/cards/active/DLC-001.md",
-      "plugins/deep-skills/directives/taxonomy.md",
-      "plugins/deep-skills/directives/toggle.sh",
-      "plugins/deep-skills/skills/deep-bugfix/SKILL.md",
-      "plugins/deep-skills/skills/deep-bugfix/references/artifact-structure.md",
-      "plugins/deep-skills/skills/deep-bugfix/references/clustering-and-diagnosis.md",
-      "plugins/deep-skills/skills/deep-bugfix/references/commit-and-handoff.md",
-      "plugins/deep-skills/skills/deep-bugfix/references/containment.md",
-      "plugins/deep-skills/skills/deep-bugfix/references/execution-modes.md",
-      "plugins/deep-skills/skills/deep-bugfix/references/host-affordances.md",
-      "plugins/deep-skills/skills/deep-bugfix/references/intake.md",
-      "plugins/deep-skills/skills/deep-bugfix/references/learn-record.md",
-      "plugins/deep-skills/skills/deep-bugfix/references/model-map.json",
-      "plugins/deep-skills/skills/deep-bugfix/references/model-map.md",
-      "plugins/deep-skills/skills/deep-bugfix/references/notifications.md",
-      "plugins/deep-skills/skills/deep-bugfix/references/proof-of-fix.md",
-      "plugins/deep-skills/skills/deep-bugfix/scripts/load-active-cards.sh",
-      "plugins/deep-skills/skills/deep-bugfix/templates/blocker-report.md",
-      "plugins/deep-skills/skills/deep-bugfix/templates/diagnosis.md",
-      "plugins/deep-skills/skills/deep-bugfix/templates/fix-summary.md",
-      "plugins/deep-skills/skills/deep-bugfix/templates/root-causes.json",
-      "plugins/deep-skills/skills/deep-code-review/SKILL.md",
-      "plugins/deep-skills/skills/deep-code-review/references/artifact-structure.md",
-      "plugins/deep-skills/skills/deep-code-review/references/browser-verification.md",
-      "plugins/deep-skills/skills/deep-code-review/references/deterministic-prepass.md",
-      "plugins/deep-skills/skills/deep-code-review/references/dimensions.md",
-      "plugins/deep-skills/skills/deep-code-review/references/findings-and-severity.md",
-      "plugins/deep-skills/skills/deep-code-review/references/host-affordances.md",
-      "plugins/deep-skills/skills/deep-code-review/references/last-mile.md",
-      "plugins/deep-skills/skills/deep-code-review/references/model-map.json",
-      "plugins/deep-skills/skills/deep-code-review/references/model-map.md",
-      "plugins/deep-skills/skills/deep-code-review/references/multi-agent.md",
-      "plugins/deep-skills/skills/deep-code-review/references/review-lenses.md",
-      "plugins/deep-skills/skills/deep-code-review/references/scope-resolution.md",
-      "plugins/deep-skills/skills/deep-code-review/references/situational-checks.md",
-      "plugins/deep-skills/skills/deep-code-review/references/situational/file-upload-pipeline.md",
-      "plugins/deep-skills/skills/deep-code-review/references/situational/index.md",
-      "plugins/deep-skills/skills/deep-code-review/scripts/load-active-cards.sh",
-      "plugins/deep-skills/skills/deep-code-review/templates/certificate.md",
-      "plugins/deep-skills/skills/deep-code-review/templates/finding.json",
-      "plugins/deep-skills/skills/deep-code-review/templates/report.md",
-      "plugins/deep-skills/skills/deep-docs/SKILL.md",
-      "plugins/deep-skills/skills/deep-docs/references/anchor-verify.md",
-      "plugins/deep-skills/skills/deep-docs/references/artifact-structure.md",
-      "plugins/deep-skills/skills/deep-docs/references/host-affordances.md",
-      "plugins/deep-skills/skills/deep-docs/references/index-and-coverage.md",
-      "plugins/deep-skills/skills/deep-docs/references/intake-and-scope.md",
-      "plugins/deep-skills/skills/deep-docs/references/layering-and-anchors.md",
-      "plugins/deep-skills/skills/deep-docs/references/learn-signal.md",
-      "plugins/deep-skills/skills/deep-docs/references/model-map.json",
-      "plugins/deep-skills/skills/deep-docs/references/model-map.md",
-      "plugins/deep-skills/skills/deep-docs/references/place-and-report.md",
-      "plugins/deep-skills/skills/deep-docs/references/refresh.md",
-      "plugins/deep-skills/skills/deep-docs/references/survey.md",
-      "plugins/deep-skills/skills/deep-docs/references/token-budget.md",
-      "plugins/deep-skills/skills/deep-docs/scripts/load-active-cards.sh",
-      "plugins/deep-skills/skills/deep-docs/templates/MAP.md",
-      "plugins/deep-skills/skills/deep-docs/templates/coverage.md",
-      "plugins/deep-skills/skills/deep-docs/templates/index.json",
-      "plugins/deep-skills/skills/deep-docs/templates/learn-signal.json",
-      "plugins/deep-skills/skills/deep-docs/templates/subsystem-card.md",
-      "plugins/deep-skills/skills/deep-implement/SKILL.md",
-      "plugins/deep-skills/skills/deep-implement/references/artifact-structure.md",
-      "plugins/deep-skills/skills/deep-implement/references/commit-and-handoff.md",
-      "plugins/deep-skills/skills/deep-implement/references/execution-modes.md",
-      "plugins/deep-skills/skills/deep-implement/references/host-affordances.md",
-      "plugins/deep-skills/skills/deep-implement/references/model-map.json",
-      "plugins/deep-skills/skills/deep-implement/references/model-map.md",
-      "plugins/deep-skills/skills/deep-implement/references/notifications.md",
-      "plugins/deep-skills/skills/deep-implement/references/phase-execution.md",
-      "plugins/deep-skills/skills/deep-implement/references/validation.md",
-      "plugins/deep-skills/skills/deep-implement/scripts/load-active-cards.sh",
-      "plugins/deep-skills/skills/deep-implement/templates/blocker-report.md",
-      "plugins/deep-skills/skills/deep-implement/templates/phase-handoff.md",
-      "plugins/deep-skills/skills/deep-plan-review/SKILL.md",
-      "plugins/deep-skills/skills/deep-plan-review/references/artifact-structure.md",
-      "plugins/deep-skills/skills/deep-plan-review/references/findings-format.md",
-      "plugins/deep-skills/skills/deep-plan-review/references/host-affordances.md",
-      "plugins/deep-skills/skills/deep-plan-review/references/model-map.json",
-      "plugins/deep-skills/skills/deep-plan-review/references/model-map.md",
-      "plugins/deep-skills/skills/deep-plan-review/references/multi-agent.md",
-      "plugins/deep-skills/skills/deep-plan-review/references/review-dimensions.md",
-      "plugins/deep-skills/skills/deep-plan-review/scripts/load-active-cards.sh",
-      "plugins/deep-skills/skills/deep-plan-review/templates/review-report.md",
-      "plugins/deep-skills/skills/deep-plan/SKILL.md",
-      "plugins/deep-skills/skills/deep-plan/references/artifact-structure.md",
-      "plugins/deep-skills/skills/deep-plan/references/autonomous-mode.md",
-      "plugins/deep-skills/skills/deep-plan/references/host-affordances.md",
-      "plugins/deep-skills/skills/deep-plan/references/in-session-commands.md",
-      "plugins/deep-skills/skills/deep-plan/references/model-map.json",
-      "plugins/deep-skills/skills/deep-plan/references/model-map.md",
-      "plugins/deep-skills/skills/deep-plan/references/phase-structuring.md",
-      "plugins/deep-skills/skills/deep-plan/references/question-cadence.md",
-      "plugins/deep-skills/skills/deep-plan/scripts/load-active-cards.sh",
-      "plugins/deep-skills/skills/deep-plan/templates/plan-template.md",
-      "plugins/deep-skills/skills/deep-plan/templates/questions/_README.md",
-      "plugins/deep-skills/skills/deep-plan/templates/questions/multiple-choice.json",
-      "plugins/deep-skills/skills/deep-plan/templates/questions/open-ended.json",
-      "plugins/deep-skills/skills/deep-plan/templates/questions/yes-no-explain.json",
-      "scripts/check-shared.sh"
-    ],
-    "per_subsystem_anchor_state": {
-      "deep-plan": {
-        "anchor_count": 29,
-        "drifted": 0
-      },
-      "deep-plan-review": {
-        "anchor_count": 22,
-        "drifted": 0
-      },
-      "deep-implement": {
-        "anchor_count": 43,
-        "drifted": 0
-      },
-      "deep-code-review": {
-        "anchor_count": 37,
-        "drifted": 0
-      },
-      "deep-bugfix": {
-        "anchor_count": 43,
-        "drifted": 0
-      },
-      "deep-docs": {
-        "anchor_count": 37,
-        "drifted": 0
-      },
-      "deep-goal": {
-        "anchor_count": 62,
-        "drifted": 0
-      },
-      "shared-references": {
-        "anchor_count": 45,
-        "drifted": 0
-      },
-      "directives": {
-        "anchor_count": 23,
-        "drifted": 0
-      },
-      "packaging": {
-        "anchor_count": 34,
-        "drifted": 0
-      }
-    }
+  {
+   "concept": "deep-plan-review",
+   "doc": "subsystems/deep-plan-review.md",
+   "anchor": {
+    "path": "plugins/deep-skills/skills/deep-plan-review/SKILL.md",
+    "line": 7,
+    "symbol": "# DeepPlanReview"
+   },
+   "token_est": 1903,
+   "load_when": "editing or invoking /deep-plan-review, its review agents, mix routing, or report format",
+   "trust": "anchored"
+  },
+  {
+   "concept": "deep-implement",
+   "doc": "subsystems/deep-implement.md",
+   "anchor": {
+    "path": "plugins/deep-skills/skills/deep-implement/SKILL.md",
+    "line": 7,
+    "symbol": "# DeepImplement"
+   },
+   "token_est": 1885,
+   "load_when": "editing or invoking /deep-implement, including phase execution, mixed-model writers, validation, and hand-off",
+   "trust": "anchored"
+  },
+  {
+   "concept": "deep-implement (deep reference)",
+   "doc": "references/deep-implement.md",
+   "anchor": {
+    "path": "plugins/deep-skills/skills/deep-implement/references/phase-execution.md",
+    "line": 5,
+    "symbol": "Default"
+   },
+   "token_est": 1399,
+   "load_when": "tracing deep-implement flows hop by hop",
+   "trust": "anchored"
+  },
+  {
+   "concept": "deep-code-review",
+   "doc": "subsystems/deep-code-review.md",
+   "anchor": {
+    "path": "plugins/deep-skills/skills/deep-code-review/SKILL.md",
+    "line": 7,
+    "symbol": "# DeepCodeReview"
+   },
+   "token_est": 1992,
+   "load_when": "editing or invoking deep-code-review, its review modes, mixed-family helpers, findings, triage, or artifacts",
+   "trust": "anchored"
+  },
+  {
+   "concept": "deep-code-review (deep reference)",
+   "doc": "references/deep-code-review.md",
+   "anchor": {
+    "path": "plugins/deep-skills/skills/deep-code-review/references/scope-resolution.md",
+    "line": 30,
+    "symbol": "## The always-state-resolved-scope rule"
+   },
+   "token_est": 1603,
+   "load_when": "tracing deep-code-review flows hop by hop",
+   "trust": "anchored"
+  },
+  {
+   "concept": "deep-bugfix",
+   "doc": "subsystems/deep-bugfix.md",
+   "anchor": {
+    "path": "plugins/deep-skills/skills/deep-bugfix/SKILL.md",
+    "line": 3,
+    "symbol": "description"
+   },
+   "token_est": 2177,
+   "load_when": "editing or debugging the /deep-bugfix skill, its helper routing, proof, containment, or resume rules",
+   "trust": "anchored"
+  },
+  {
+   "concept": "deep-bugfix (deep reference)",
+   "doc": "references/deep-bugfix.md",
+   "anchor": {
+    "path": "plugins/deep-skills/skills/deep-bugfix/references/intake.md",
+    "line": 13,
+    "symbol": "## The normalized defect shape"
+   },
+   "token_est": 1405,
+   "load_when": "tracing deep-bugfix flows hop by hop",
+   "trust": "anchored"
+  },
+  {
+   "concept": "deep-docs",
+   "doc": "subsystems/deep-docs.md",
+   "anchor": {
+    "path": "plugins/deep-skills/skills/deep-docs/SKILL.md",
+    "line": 7,
+    "symbol": "# DeepDocs"
+   },
+   "token_est": 1457,
+   "load_when": "editing deep-docs, its survey and verification pipeline, refresh behavior, or map templates",
+   "trust": "anchored"
+  },
+  {
+   "concept": "deep-docs (deep reference)",
+   "doc": "references/deep-docs.md",
+   "anchor": {
+    "path": "plugins/deep-skills/skills/deep-docs/references/intake-and-scope.md",
+    "line": 36,
+    "symbol": "## Existing-docs quarantine policy"
+   },
+   "token_est": 1142,
+   "load_when": "tracing deep-docs flows hop by hop",
+   "trust": "anchored"
+  },
+  {
+   "concept": "deep-goal",
+   "doc": "subsystems/deep-goal.md",
+   "anchor": {
+    "path": "plugins/deep-goal/skills/deep-goal/SKILL.md",
+    "line": 7,
+    "symbol": "# DeepGoal"
+   },
+   "token_est": 2181,
+   "load_when": "changing deep-goal launch, rigor, model mixing, dispatch, advance tests, review loops, resume, or reporting",
+   "trust": "anchored"
+  },
+  {
+   "concept": "deep-goal (deep reference)",
+   "doc": "references/deep-goal.md",
+   "anchor": {
+    "path": "plugins/deep-goal/skills/deep-goal/references/conductor.md",
+    "line": 14,
+    "symbol": "## 1. Launch sequence"
+   },
+   "token_est": 1578,
+   "load_when": "tracing deep-goal flows hop by hop",
+   "trust": "anchored"
+  },
+  {
+   "concept": "shared-references",
+   "doc": "subsystems/shared-references.md",
+   "anchor": {
+    "path": "scripts/check-shared.sh",
+    "line": 4,
+    "symbol": "# Enforces the series-shared-file rule: every shared reference/script is"
+   },
+   "token_est": 2412,
+   "load_when": "editing shared references, the directive-card loader, mix launcher or consistency checker, or tracing model selection and mixed-family helpers",
+   "trust": "anchored"
+  },
+  {
+   "concept": "shared-references (deep reference)",
+   "doc": "references/shared-references.md",
+   "anchor": {
+    "path": "plugins/deep-skills/skills/deep-code-review/references/model-map.md",
+    "line": 52,
+    "symbol": "Base-tier lookup"
+   },
+   "token_est": 1775,
+   "load_when": "tracing shared-references flows hop by hop",
+   "trust": "anchored"
+  },
+  {
+   "concept": "directives",
+   "doc": "subsystems/directives.md",
+   "anchor": {
+    "path": "plugins/deep-skills/directives/README.md",
+    "line": 3,
+    "symbol": "# Directives Registry (Deep-Learn)"
+   },
+   "token_est": 1348,
+   "load_when": "adding, toggling, or debugging Deep-Learn directive cards, the card registries, or the category taxonomy",
+   "trust": "anchored"
+  },
+  {
+   "concept": "packaging",
+   "doc": "subsystems/packaging.md",
+   "anchor": {
+    "path": "plugins/deep-skills/HOSTS.md",
+    "line": 1,
+    "symbol": "# Hosts & distribution - installing deep-skills across assistants"
+   },
+   "token_est": 1874,
+   "load_when": "changing plugin manifests, versions, installation, host support, model-mix distribution, or the shared-file sweep",
+   "trust": "anchored"
+  },
+  {
+   "concept": "README.md",
+   "doc": "../../docs/Training/README.md",
+   "anchor": {
+    "path": "docs/Training/README.md",
+    "line": 1
+   },
+   "token_est": 3384,
+   "load_when": "need the series curriculum / training entry point",
+   "trust": "external-unverified"
+  },
+  {
+   "concept": "index.md",
+   "doc": "../../docs/Training/design-rationale/index.md",
+   "anchor": {
+    "path": "docs/Training/design-rationale/index.md",
+    "line": 1
+   },
+   "token_est": 2174,
+   "load_when": "need per-skill design rationale",
+   "trust": "external-unverified"
+  },
+  {
+   "concept": "DESIGN-OUTLINE.md",
+   "doc": "../../docs/roadmap/DESIGN-OUTLINE.md",
+   "anchor": {
+    "path": "docs/roadmap/DESIGN-OUTLINE.md",
+    "line": 1
+   },
+   "token_est": 3254,
+   "load_when": "need Deep-Learn design background",
+   "trust": "external-unverified"
+  },
+  {
+   "concept": "DEEP-DOCS-DESIGN.md",
+   "doc": "../../docs/roadmap/DEEP-DOCS-DESIGN.md",
+   "anchor": {
+    "path": "docs/roadmap/DEEP-DOCS-DESIGN.md",
+    "line": 1
+   },
+   "token_est": 2897,
+   "load_when": "need deep-docs design source",
+   "trust": "external-unverified"
+  },
+  {
+   "concept": "DATA-FLOW-CONTRACT.md",
+   "doc": "../../docs/roadmap/DATA-FLOW-CONTRACT.md",
+   "anchor": {
+    "path": "docs/roadmap/DATA-FLOW-CONTRACT.md",
+    "line": 1
+   },
+   "token_est": 813,
+   "load_when": "need DLC-001 seed directive background",
+   "trust": "external-unverified"
+  },
+  {
+   "concept": "README.md",
+   "doc": "../../docs/benchmarks/README.md",
+   "anchor": {
+    "path": "docs/benchmarks/README.md",
+    "line": 1
+   },
+   "token_est": 415,
+   "load_when": "need the benchmark corpus overview",
+   "trust": "external-unverified"
+  },
+  {
+   "concept": "README.md",
+   "doc": "../../website/_shared/README.md",
+   "anchor": {
+    "path": "website/_shared/README.md",
+    "line": 1
+   },
+   "token_est": 1971,
+   "load_when": "editing the marketing site (static pages; shared nav/footer source)",
+   "trust": "external-unverified"
   }
+ ],
+ "alignment_fingerprint": {
+  "indexed_against_commit": "26f6c396b998cd9f9890a9b712375535a5f0e37c",
+  "file_set": [
+   ".claude-plugin/marketplace.json",
+   "README.md",
+   "plugins/deep-goal/.claude-plugin/plugin.json",
+   "plugins/deep-goal/.codex-plugin/plugin.json",
+   "plugins/deep-goal/.cursor-plugin/plugin.json",
+   "plugins/deep-goal/HOSTS.md",
+   "plugins/deep-goal/README.md",
+   "plugins/deep-goal/directives/README.md",
+   "plugins/deep-goal/directives/taxonomy.md",
+   "plugins/deep-goal/directives/toggle.sh",
+   "plugins/deep-goal/skills/deep-goal/SKILL.md",
+   "plugins/deep-goal/skills/deep-goal/references/artifact-structure.md",
+   "plugins/deep-goal/skills/deep-goal/references/conductor.md",
+   "plugins/deep-goal/skills/deep-goal/references/host-affordances.md",
+   "plugins/deep-goal/skills/deep-goal/references/loop-and-budget.md",
+   "plugins/deep-goal/skills/deep-goal/references/model-map.json",
+   "plugins/deep-goal/skills/deep-goal/references/model-map.md",
+   "plugins/deep-goal/skills/deep-goal/references/resume-and-report.md",
+   "plugins/deep-goal/skills/deep-goal/references/rigor-levels.md",
+   "plugins/deep-goal/skills/deep-goal/scripts/load-active-cards.sh",
+   "plugins/deep-goal/skills/deep-goal/scripts/mix-launch.py",
+   "plugins/deep-goal/skills/deep-goal/templates/pipeline.md",
+   "plugins/deep-goal/skills/deep-goal/templates/rigor-map.json",
+   "plugins/deep-goal/skills/deep-goal/templates/run-report.md",
+   "plugins/deep-goal/skills/deep-goal/templates/stage-briefing.md",
+   "plugins/deep-skills/.claude-plugin/plugin.json",
+   "plugins/deep-skills/.codex-plugin/plugin.json",
+   "plugins/deep-skills/.cursor-plugin/plugin.json",
+   "plugins/deep-skills/HOSTS.md",
+   "plugins/deep-skills/README.md",
+   "plugins/deep-skills/directives/README.md",
+   "plugins/deep-skills/directives/cards/active/DLC-001.md",
+   "plugins/deep-skills/directives/taxonomy.md",
+   "plugins/deep-skills/directives/toggle.sh",
+   "plugins/deep-skills/skills/deep-bugfix/SKILL.md",
+   "plugins/deep-skills/skills/deep-bugfix/references/artifact-structure.md",
+   "plugins/deep-skills/skills/deep-bugfix/references/clustering-and-diagnosis.md",
+   "plugins/deep-skills/skills/deep-bugfix/references/commit-and-handoff.md",
+   "plugins/deep-skills/skills/deep-bugfix/references/containment.md",
+   "plugins/deep-skills/skills/deep-bugfix/references/execution-modes.md",
+   "plugins/deep-skills/skills/deep-bugfix/references/host-affordances.md",
+   "plugins/deep-skills/skills/deep-bugfix/references/intake.md",
+   "plugins/deep-skills/skills/deep-bugfix/references/learn-record.md",
+   "plugins/deep-skills/skills/deep-bugfix/references/model-map.json",
+   "plugins/deep-skills/skills/deep-bugfix/references/model-map.md",
+   "plugins/deep-skills/skills/deep-bugfix/references/notifications.md",
+   "plugins/deep-skills/skills/deep-bugfix/references/proof-of-fix.md",
+   "plugins/deep-skills/skills/deep-bugfix/scripts/load-active-cards.sh",
+   "plugins/deep-skills/skills/deep-bugfix/scripts/mix-launch.py",
+   "plugins/deep-skills/skills/deep-bugfix/templates/blocker-report.md",
+   "plugins/deep-skills/skills/deep-bugfix/templates/diagnosis.md",
+   "plugins/deep-skills/skills/deep-bugfix/templates/fix-summary.md",
+   "plugins/deep-skills/skills/deep-bugfix/templates/root-causes.json",
+   "plugins/deep-skills/skills/deep-code-review/SKILL.md",
+   "plugins/deep-skills/skills/deep-code-review/references/artifact-structure.md",
+   "plugins/deep-skills/skills/deep-code-review/references/browser-verification.md",
+   "plugins/deep-skills/skills/deep-code-review/references/deterministic-prepass.md",
+   "plugins/deep-skills/skills/deep-code-review/references/dimensions.md",
+   "plugins/deep-skills/skills/deep-code-review/references/findings-and-severity.md",
+   "plugins/deep-skills/skills/deep-code-review/references/host-affordances.md",
+   "plugins/deep-skills/skills/deep-code-review/references/last-mile.md",
+   "plugins/deep-skills/skills/deep-code-review/references/model-map.json",
+   "plugins/deep-skills/skills/deep-code-review/references/model-map.md",
+   "plugins/deep-skills/skills/deep-code-review/references/multi-agent.md",
+   "plugins/deep-skills/skills/deep-code-review/references/review-lenses.md",
+   "plugins/deep-skills/skills/deep-code-review/references/scope-resolution.md",
+   "plugins/deep-skills/skills/deep-code-review/references/situational-checks.md",
+   "plugins/deep-skills/skills/deep-code-review/references/situational/file-upload-pipeline.md",
+   "plugins/deep-skills/skills/deep-code-review/references/situational/index.md",
+   "plugins/deep-skills/skills/deep-code-review/scripts/load-active-cards.sh",
+   "plugins/deep-skills/skills/deep-code-review/scripts/mix-launch.py",
+   "plugins/deep-skills/skills/deep-code-review/templates/certificate.md",
+   "plugins/deep-skills/skills/deep-code-review/templates/finding.json",
+   "plugins/deep-skills/skills/deep-code-review/templates/report.md",
+   "plugins/deep-skills/skills/deep-docs/SKILL.md",
+   "plugins/deep-skills/skills/deep-docs/references/anchor-verify.md",
+   "plugins/deep-skills/skills/deep-docs/references/artifact-structure.md",
+   "plugins/deep-skills/skills/deep-docs/references/host-affordances.md",
+   "plugins/deep-skills/skills/deep-docs/references/index-and-coverage.md",
+   "plugins/deep-skills/skills/deep-docs/references/intake-and-scope.md",
+   "plugins/deep-skills/skills/deep-docs/references/layering-and-anchors.md",
+   "plugins/deep-skills/skills/deep-docs/references/learn-signal.md",
+   "plugins/deep-skills/skills/deep-docs/references/model-map.json",
+   "plugins/deep-skills/skills/deep-docs/references/model-map.md",
+   "plugins/deep-skills/skills/deep-docs/references/place-and-report.md",
+   "plugins/deep-skills/skills/deep-docs/references/refresh.md",
+   "plugins/deep-skills/skills/deep-docs/references/survey.md",
+   "plugins/deep-skills/skills/deep-docs/references/token-budget.md",
+   "plugins/deep-skills/skills/deep-docs/scripts/load-active-cards.sh",
+   "plugins/deep-skills/skills/deep-docs/scripts/mix-launch.py",
+   "plugins/deep-skills/skills/deep-docs/templates/MAP.md",
+   "plugins/deep-skills/skills/deep-docs/templates/coverage.md",
+   "plugins/deep-skills/skills/deep-docs/templates/index.json",
+   "plugins/deep-skills/skills/deep-docs/templates/learn-signal.json",
+   "plugins/deep-skills/skills/deep-docs/templates/subsystem-card.md",
+   "plugins/deep-skills/skills/deep-implement/SKILL.md",
+   "plugins/deep-skills/skills/deep-implement/references/artifact-structure.md",
+   "plugins/deep-skills/skills/deep-implement/references/commit-and-handoff.md",
+   "plugins/deep-skills/skills/deep-implement/references/execution-modes.md",
+   "plugins/deep-skills/skills/deep-implement/references/host-affordances.md",
+   "plugins/deep-skills/skills/deep-implement/references/model-map.json",
+   "plugins/deep-skills/skills/deep-implement/references/model-map.md",
+   "plugins/deep-skills/skills/deep-implement/references/notifications.md",
+   "plugins/deep-skills/skills/deep-implement/references/phase-execution.md",
+   "plugins/deep-skills/skills/deep-implement/references/validation.md",
+   "plugins/deep-skills/skills/deep-implement/scripts/load-active-cards.sh",
+   "plugins/deep-skills/skills/deep-implement/scripts/mix-launch.py",
+   "plugins/deep-skills/skills/deep-implement/templates/blocker-report.md",
+   "plugins/deep-skills/skills/deep-implement/templates/phase-handoff.md",
+   "plugins/deep-skills/skills/deep-plan-review/SKILL.md",
+   "plugins/deep-skills/skills/deep-plan-review/references/artifact-structure.md",
+   "plugins/deep-skills/skills/deep-plan-review/references/findings-format.md",
+   "plugins/deep-skills/skills/deep-plan-review/references/host-affordances.md",
+   "plugins/deep-skills/skills/deep-plan-review/references/model-map.json",
+   "plugins/deep-skills/skills/deep-plan-review/references/model-map.md",
+   "plugins/deep-skills/skills/deep-plan-review/references/multi-agent.md",
+   "plugins/deep-skills/skills/deep-plan-review/references/review-dimensions.md",
+   "plugins/deep-skills/skills/deep-plan-review/scripts/load-active-cards.sh",
+   "plugins/deep-skills/skills/deep-plan-review/scripts/mix-launch.py",
+   "plugins/deep-skills/skills/deep-plan-review/templates/review-report.md",
+   "plugins/deep-skills/skills/deep-plan/SKILL.md",
+   "plugins/deep-skills/skills/deep-plan/references/artifact-structure.md",
+   "plugins/deep-skills/skills/deep-plan/references/autonomous-mode.md",
+   "plugins/deep-skills/skills/deep-plan/references/host-affordances.md",
+   "plugins/deep-skills/skills/deep-plan/references/in-session-commands.md",
+   "plugins/deep-skills/skills/deep-plan/references/model-map.json",
+   "plugins/deep-skills/skills/deep-plan/references/model-map.md",
+   "plugins/deep-skills/skills/deep-plan/references/phase-structuring.md",
+   "plugins/deep-skills/skills/deep-plan/references/question-cadence.md",
+   "plugins/deep-skills/skills/deep-plan/scripts/load-active-cards.sh",
+   "plugins/deep-skills/skills/deep-plan/scripts/mix-launch.py",
+   "plugins/deep-skills/skills/deep-plan/templates/plan-template.md",
+   "plugins/deep-skills/skills/deep-plan/templates/questions/_README.md",
+   "plugins/deep-skills/skills/deep-plan/templates/questions/multiple-choice.json",
+   "plugins/deep-skills/skills/deep-plan/templates/questions/open-ended.json",
+   "plugins/deep-skills/skills/deep-plan/templates/questions/yes-no-explain.json",
+   "scripts/check-shared.sh"
+  ],
+  "per_subsystem_anchor_state": {
+   "deep-plan": {
+    "anchor_count": 47,
+    "drifted": 0
+   },
+   "deep-plan-review": {
+    "anchor_count": 38,
+    "drifted": 0
+   },
+   "deep-implement": {
+    "anchor_count": 45,
+    "drifted": 0
+   },
+   "deep-code-review": {
+    "anchor_count": 53,
+    "drifted": 0
+   },
+   "deep-bugfix": {
+    "anchor_count": 63,
+    "drifted": 0
+   },
+   "deep-docs": {
+    "anchor_count": 43,
+    "drifted": 0
+   },
+   "deep-goal": {
+    "anchor_count": 69,
+    "drifted": 0
+   },
+   "shared-references": {
+    "anchor_count": 81,
+    "drifted": 0
+   },
+   "directives": {
+    "anchor_count": 28,
+    "drifted": 0
+   },
+   "packaging": {
+    "anchor_count": 33,
+    "drifted": 0
+   }
+  }
+ }
 }

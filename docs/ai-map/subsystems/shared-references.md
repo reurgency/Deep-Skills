@@ -3,70 +3,68 @@
 
 # shared-references
 
-> **Load when:** editing model-map.json/.md, host-affordances.md, artifact-structure.md, load-active-cards.sh or check-shared.sh, or tracing how an agent's model is resolved · **~tokens:** ~1.9k est
+> **Load when:** editing shared references, the directive-card loader, mix launcher or consistency checker, or tracing model selection and mixed-family helpers · **~tokens:** ~2.2k est
 > **Deep ref:** [references/shared-references.md](../references/shared-references.md)
 
 ## Purpose
 
-Five series-shared files, canonical in deep-code-review and copied byte-identically into all 7 skill dirs (6 deep-skills + deep-goal), because skills may not cross-reference each other. - `scripts/check-shared.sh:4 (# Enforces the series-shared-file rule: every shar)`
+Six shared files have canonical copies in deep-code-review and byte-identical copies across the six deep-skills skills and deep-goal. They define model routing, host fallbacks, artifact ownership, directive loading and mixed-family launching. - `scripts/check-shared.sh:4 (# Enforces the series-shared-file rule: every shared reference/script is)`
 
 ## Entry points
 
-- `scripts/check-shared.sh [--shared|--sync|--stale|--all]` (maintainer-only, not shipped) - `scripts/check-shared.sh:9 (Usage)`; `--sync` copies canonical over all copies - `scripts/check-shared.sh:228 (do_sync)`
-- `load-active-cards.sh <phase>` prints active directive cards whose `owner_phases:` has the exact phase token - `plugins/deep-skills/skills/deep-code-review/scripts/load-active-cards.sh:30 (for card in "$active"/*.md; do)`
-- Skills read `model-map.json` + `model-map.md` before any launch - `plugins/deep-skills/skills/deep-code-review/references/model-map.md:5 (Required launch input)`
-- `host-affordances.md` is the single fallback home (questions, notifications, effort, worktree, trailer) - `plugins/deep-skills/skills/deep-code-review/references/host-affordances.md:7 (How to use this file)`
+- Maintainers use `check-shared.sh --shared|--sync|--stale|--all` to compare and validate copies, synchronize them or scan for stale wording. - `scripts/check-shared.sh:13 (# Usage: scripts/check-shared.sh [--shared | --sync | --stale | --all])`
+- `load-active-cards.sh <phase>` prints cards whose `owner_phases` contains the exact phase; a missing registry is nonfatal. - `plugins/deep-skills/skills/deep-code-review/scripts/load-active-cards.sh:30 (for card in "$active"/*.md; do)`
+- Skills read the model map before agent launches; `--max` selects a level and `--mix` selects a helper family. - `plugins/deep-skills/skills/deep-code-review/references/model-map.md:136 (## `--max` - the highest level a run may use)`
+- Invoke `mix-launch.py` through a Python interpreter for `detect`, `merge`, `resolve`, `run`, `batch`, `apply`, `checkpoint`, `revert`, `forget` and `cleanup`. - `plugins/deep-skills/skills/deep-code-review/scripts/mix-launch.py:1976 (def main(argv=None):)`
 
 ## Key types
 
-- `model-map.json`: `ladder.<tier>.<claude|gpt>` (current gen first, then previous), `stages.<max>.<stage>`, `_utility_unused` - `plugins/deep-skills/skills/deep-code-review/references/model-map.json:5 ("ladder")`, `:12 ("stages")`, `:11 ("_utility_unused")`
-- Repo override `.deep-skills/model-map.json` (sparse; ladder lists replace whole, stage values replace singly) - `plugins/deep-skills/skills/deep-code-review/references/model-map.md:148 (Merge at key granularity)`
-- Frozen snapshot `00-Manifest/model-map.resolved.json` (whole merged map, orchestrator-written) - `plugins/deep-skills/skills/deep-code-review/references/artifact-structure.md:68 (Add-on extensions)`
-- `.deep-skills/<effort>/00-Manifest..07-Docs` layout - `plugins/deep-skills/skills/deep-code-review/references/artifact-structure.md:9 (Directory layout)`
+- Version 3 model map: `ladder.<tier>.<claude|gpt|grok>`, `_utility_unused`, `stages` and `mix`; a leading `latest:<line>` precedes pinned fallback IDs. - `plugins/deep-skills/skills/deep-code-review/references/model-map.json:5 ("ladder": {)`; `plugins/deep-skills/skills/deep-code-review/references/model-map.json:30 ("mix": {)`
+- A sparse repo override changes ladder lists, stage values and permitted mix settings; a named `00-Manifest/model-map.resolved.json` snapshot freezes the merged map and resolved mix. - `plugins/deep-skills/skills/deep-code-review/references/model-map.md:207 (## Repo override)`
+- Artifacts live under `.deep-skills/<effort>/00-Manifest` through `07-Docs`; the manifest is created by whichever skill first writes the effort. - `plugins/deep-skills/skills/deep-code-review/references/artifact-structure.md:7 (## Directory layout)`; `plugins/deep-skills/skills/deep-code-review/references/artifact-structure.md:57 (## Manifest creation rule)`
 
 ## Invariants
 
-- Tiers are fixed models (smartest > smarter > smart floor); every tier reasons; small models (haiku, mini, nano, `_utility_unused`) are never assigned - `plugins/deep-skills/skills/deep-code-review/references/model-map.md:133 (Binding rules)`
-- Model set explicitly on every launch, built-in types included; resolve to full ID, launch value per host (Claude Code = family alias, so a MODEL: report is mandatory) - `plugins/deep-skills/skills/deep-code-review/references/model-map.md:119 (Host binding)`
-- Mismatch: discard + relaunch once per candidate, never on alias hosts; missing/unknown report is recorded unverified - `plugins/deep-skills/skills/deep-code-review/references/model-map.md:128 (Binding rules)`
-- Binding (schema) errors never advance access fallback - `plugins/deep-skills/skills/deep-code-review/references/model-map.md:124 (Binding errors are not access errors)`
-- Override validation: refuse unless valid JSON, only `map_version/ladder/stages`, fixed stage roster, stage tier <= max, small-free, one tier per ID - `plugins/deep-skills/skills/deep-code-review/references/model-map.md:154 (Validate at launch)`
-- A stage given a snapshot uses it and never re-reads shipped map/override; missing snapshot is a blocker - `plugins/deep-skills/skills/deep-code-review/references/model-map.md:136 (## Repo override)`
-- Core skills never write or read orchestrator files (pipeline.md, rigor-map.json) except the named snapshot - `plugins/deep-skills/skills/deep-code-review/references/artifact-structure.md:77 (Ownership rule)`
-- Any skill creates manifest.md if absent - `plugins/deep-skills/skills/deep-code-review/references/artifact-structure.md:59 (Manifest creation rule)`
+- All tiers are reasoning tiers; utility models are never assigned. Each launch explicitly binds a resolved model using the host's launch value, and reports or records its identity; the one exception is access-fallback step 5, which may inherit the session model where a host allows nothing else. - `plugins/deep-skills/skills/deep-code-review/references/model-map.md:11 (## Tiers)`; `plugins/deep-skills/skills/deep-code-review/references/model-map.md:185 (## Host binding)`
+- Mix affects whole helper fleets, including permitted writers; stage leads and inline work stay on base. A child has mix disabled, and the parent checks external writers' changes. - `plugins/deep-skills/skills/deep-code-review/references/model-map.md:35 (## Mix - running helpers on another model family)`
+- The review family must differ from the family of the stage reviewed when the mix plan is resolved. Unavailable CLIs trigger fallback and a warning; a same-family review after fallback is disclosed. - `plugins/deep-skills/skills/deep-code-review/references/model-map.md:61 (**The reviews rule.** Both reviews always run on a different family than the stage they review: after resolution, plan-review ≠ plan and code-review ≠ implement. The phase table and rotation guarantee it; an override that breaks it is refused (§ Repo override).)`
+- `latest:` resolution has one owner, the launcher; a snapshot contains concrete IDs and is never re-resolved. A missing or invalid named snapshot blocks the stage. - `plugins/deep-skills/skills/deep-code-review/references/model-map.md:75 (## Latest entries)`; `plugins/deep-skills/skills/deep-code-review/references/model-map.md:207 (## Repo override)`
+- Write launches require an allowlist; changes outside it are refused. Checkpoint and seal preserve later edits when reverting command output. - `plugins/deep-skills/skills/deep-code-review/scripts/mix-launch.py:1016 (def cmd_run(a):)`; `plugins/deep-skills/skills/deep-code-review/scripts/mix-launch.py:1244 (def collect_and_apply(meta, result, root, wt, cdir, lock, run_id, allow, splits, log):)`; `plugins/deep-skills/skills/deep-code-review/scripts/mix-launch.py:1568 (def _seal_checkpoint(rdir, meta, root, cdir, group, cps, out):)`
+- Core skills leave orchestrator-owned files opaque except for a named resolved-map snapshot. - `plugins/deep-skills/skills/deep-code-review/references/artifact-structure.md:68 (## Add-on extensions)`
 
 ## Data-flow summary
 
-- `--max` (default = base's tier) -> `stages.<max>.<stage>` -> fleet notation -> ladder ID -> access fallback -> launch value -> `MODEL:` report -> classify -> record - `plugins/deep-skills/skills/deep-code-review/references/model-map.md:74 (--max)` -> `:101 (Access fallback)` -> `:126 (Verified-ID classification)`
-- Canonical edit -> `check-shared.sh --sync` -> `--all` (byte-compare 7 copies, validate map, stale scan) - `scripts/check-shared.sh:48 (check_shared)` -> `scripts/check-shared.sh:75 (validate_model_map)` -> `scripts/check-shared.sh:271 (check_stale)`
+- Base and `--max` → stage and fleet tier → helper family from `--mix` → ladder and access fallback → host binding → reported model and run record. - `plugins/deep-skills/skills/deep-code-review/references/model-map.md:117 (### Base-tier lookup)` → `plugins/deep-skills/skills/deep-code-review/references/model-map.md:169 (## Access fallback)` → `plugins/deep-skills/skills/deep-code-review/references/model-map.md:185 (## Host binding)`
+- External helper → result and contained patch → optional group apply → checkpoint before parent commands and seal afterward → revert or forget. - `plugins/deep-skills/skills/deep-code-review/scripts/mix-launch.py:1016 (def cmd_run(a):)` → `plugins/deep-skills/skills/deep-code-review/scripts/mix-launch.py:1345 (def cmd_apply(a):)` → `plugins/deep-skills/skills/deep-code-review/scripts/mix-launch.py:1502 (def cmd_checkpoint(a):)`
+- Canonical edit → `--sync` → shared comparison and map validation → stale scan. - `scripts/check-shared.sh:369 (do_sync() {)` → `scripts/check-shared.sh:58 (check_shared() {)` → `scripts/check-shared.sh:416 (check_stale() {)`
 
 ## Anchors
 
 | Claim | Anchor |
 |---|---|
-| purpose / 7 copies | `scripts/check-shared.sh:4 (# Enforces the series-shared-file rule: every shar)` |
-| check-shared usage | `scripts/check-shared.sh:9 (Usage)` |
-| sync | `scripts/check-shared.sh:228 (do_sync)` |
-| compare | `scripts/check-shared.sh:48 (check_shared)` |
-| validate | `scripts/check-shared.sh:75 (validate_model_map)` |
-| stale scan | `scripts/check-shared.sh:271 (check_stale)` |
-| loader | `plugins/deep-skills/skills/deep-code-review/scripts/load-active-cards.sh:30 (for card in "$active"/*.md; do)` |
-| required input | `plugins/deep-skills/skills/deep-code-review/references/model-map.md:5 (Required launch input)` |
-| affordances | `plugins/deep-skills/skills/deep-code-review/references/host-affordances.md:7 (How to use this file)` |
-| ladder | `plugins/deep-skills/skills/deep-code-review/references/model-map.json:5 ("ladder")` |
-| stages | `plugins/deep-skills/skills/deep-code-review/references/model-map.json:12 ("stages")` |
-| utility | `plugins/deep-skills/skills/deep-code-review/references/model-map.json:11 ("_utility_unused")` |
-| merge | `plugins/deep-skills/skills/deep-code-review/references/model-map.md:148 (Merge at key granularity)` |
-| snapshot file | `plugins/deep-skills/skills/deep-code-review/references/artifact-structure.md:68 (Add-on extensions)` |
-| layout | `plugins/deep-skills/skills/deep-code-review/references/artifact-structure.md:9 (Directory layout)` |
-| no small models | `plugins/deep-skills/skills/deep-code-review/references/model-map.md:133 (Binding rules)` |
-| host binding | `plugins/deep-skills/skills/deep-code-review/references/model-map.md:119 (Host binding)` |
-| relaunch once | `plugins/deep-skills/skills/deep-code-review/references/model-map.md:128 (Binding rules)` |
-| binding errors | `plugins/deep-skills/skills/deep-code-review/references/model-map.md:124 (Binding errors are not access errors)` |
-| override validation | `plugins/deep-skills/skills/deep-code-review/references/model-map.md:154 (Validate at launch)` |
-| snapshot exception | `plugins/deep-skills/skills/deep-code-review/references/model-map.md:136 (## Repo override)` |
-| ownership | `plugins/deep-skills/skills/deep-code-review/references/artifact-structure.md:77 (Ownership rule)` |
-| manifest rule | `plugins/deep-skills/skills/deep-code-review/references/artifact-structure.md:59 (Manifest creation rule)` |
-| --max | `plugins/deep-skills/skills/deep-code-review/references/model-map.md:74 (--max)` |
-| access fallback | `plugins/deep-skills/skills/deep-code-review/references/model-map.md:101 (Access fallback)` |
-| classification | `plugins/deep-skills/skills/deep-code-review/references/model-map.md:126 (Verified-ID classification)` |
+| Shared copies | `scripts/check-shared.sh:4 (# Enforces the series-shared-file rule: every shared reference/script is)` |
+| Checker usage | `scripts/check-shared.sh:13 (# Usage: scripts/check-shared.sh [--shared | --sync | --stale | --all])` |
+| Card loader | `plugins/deep-skills/skills/deep-code-review/scripts/load-active-cards.sh:30 (for card in "$active"/*.md; do)` |
+| Model levels | `plugins/deep-skills/skills/deep-code-review/references/model-map.md:136 (## `--max` - the highest level a run may use)` |
+| Launcher commands | `plugins/deep-skills/skills/deep-code-review/scripts/mix-launch.py:1976 (def main(argv=None):)` |
+| Ladder | `plugins/deep-skills/skills/deep-code-review/references/model-map.json:5 ("ladder": {)` |
+| Mix data | `plugins/deep-skills/skills/deep-code-review/references/model-map.json:30 ("mix": {)` |
+| Override and snapshot | `plugins/deep-skills/skills/deep-code-review/references/model-map.md:207 (## Repo override)` |
+| Artifact layout | `plugins/deep-skills/skills/deep-code-review/references/artifact-structure.md:7 (## Directory layout)` |
+| Manifest creation | `plugins/deep-skills/skills/deep-code-review/references/artifact-structure.md:57 (## Manifest creation rule)` |
+| Tiers | `plugins/deep-skills/skills/deep-code-review/references/model-map.md:11 (## Tiers)` |
+| Binding | `plugins/deep-skills/skills/deep-code-review/references/model-map.md:185 (## Host binding)` |
+| Mix | `plugins/deep-skills/skills/deep-code-review/references/model-map.md:35 (## Mix - running helpers on another model family)` |
+| Review rule | `plugins/deep-skills/skills/deep-code-review/references/model-map.md:61 (**The reviews rule.** Both reviews always run on a different family than the stage they review: after resolution, plan-review ≠ plan and code-review ≠ implement. The phase table and rotation guarantee it; an override that breaks it is refused (§ Repo override).)` |
+| Latest resolution | `plugins/deep-skills/skills/deep-code-review/references/model-map.md:75 (## Latest entries)` |
+| Run | `plugins/deep-skills/skills/deep-code-review/scripts/mix-launch.py:1016 (def cmd_run(a):)` |
+| Containment | `plugins/deep-skills/skills/deep-code-review/scripts/mix-launch.py:1244 (def collect_and_apply(meta, result, root, wt, cdir, lock, run_id, allow, splits, log):)` |
+| Apply | `plugins/deep-skills/skills/deep-code-review/scripts/mix-launch.py:1345 (def cmd_apply(a):)` |
+| Checkpoint | `plugins/deep-skills/skills/deep-code-review/scripts/mix-launch.py:1502 (def cmd_checkpoint(a):)` |
+| Seal | `plugins/deep-skills/skills/deep-code-review/scripts/mix-launch.py:1568 (def _seal_checkpoint(rdir, meta, root, cdir, group, cps, out):)` |
+| Orchestrator ownership | `plugins/deep-skills/skills/deep-code-review/references/artifact-structure.md:68 (## Add-on extensions)` |
+| Base lookup | `plugins/deep-skills/skills/deep-code-review/references/model-map.md:117 (### Base-tier lookup)` |
+| Fallback | `plugins/deep-skills/skills/deep-code-review/references/model-map.md:169 (## Access fallback)` |
+| Sync | `scripts/check-shared.sh:369 (do_sync() {)` |
+| Comparison | `scripts/check-shared.sh:58 (check_shared() {)` |
+| Stale scan | `scripts/check-shared.sh:416 (check_stale() {)` |
