@@ -34,6 +34,10 @@ Commands (each prints JSON, except `resolve --floor` and the run path line):
                                           reverse every applied group of a run (an apply
                                           cut short is reversed, dropped if it never
                                           landed, or kept as revert-conflict if partial)
+  revert  --resume RESULT                 the same on a crash resume, except it touches
+                                          nothing and reports already-committed when this
+                                          run's applied result is in a commit made after
+                                          the apply (revert-conflict if only partly)
   forget  (RESULT | --run-id ID [--cwd D]) drop a run's applied markers once its change
                                           is committed (or kept on purpose)
   cleanup [--run-ids ID ...]              remove leftovers of dead launchers (a result
@@ -1352,8 +1356,9 @@ def collect_and_apply(meta, result, root, wt, cdir, lock, run_id, allow, splits,
         if why:
             meta.update(status="apply-conflict", reason=why)
             return
-        fold_in(d, cur, tree_state(root))
-        _finalize_pending(meta, result / "run.json", d, cdir, marker)
+        post = tree_state(root)
+        fold_in(d, cur, post)
+        _finalize_pending(meta, result / "run.json", d, cdir, marker, root, diff_path, post)
     finally:
         lock.release()
 
@@ -1382,7 +1387,13 @@ def _apply_pending(meta, run_json, d, cdir, marker, root, patch_path):
     return "git apply failed: " + err.strip()[:400]
 
 
-def _finalize_pending(meta, run_json, d, cdir, marker):
+def _finalize_pending(meta, run_json, d, cdir, marker, root, patch_path, post):
+    """Clear `pending` and record the commit evidence `revert --resume` reads: the HEAD at apply
+    and the exact post-apply index entry (mode + blob) of every path the patch touches."""
+    entries = _entries(root, cdir, _patch_paths(root, patch_path))
+    if entries is not None:
+        marker["head_at_apply"] = post["head"]
+        marker["post"] = entries
     marker.pop("pending", None)     # the same dict sits in d["applied"] and meta["applied"]
     runs_save(cdir, d)
     write_json(run_json, meta)
@@ -1445,8 +1456,9 @@ def cmd_apply(a):
                 out.update(status="apply-conflict", reason=why)
                 print(jdump(out))
                 return 1
-            fold_in(d, pre, tree_state(root))
-            _finalize_pending(meta, rdir / "run.json", d, cdir, marker)
+            post = tree_state(root)
+            fold_in(d, pre, post)
+            _finalize_pending(meta, rdir / "run.json", d, cdir, marker, root, patch_path, post)
             out["status"] = "applied"
         if marker.get("empty"):
             meta.setdefault("applied", []).append(marker)
@@ -1668,6 +1680,10 @@ def _seal_checkpoint(rdir, meta, root, cdir, group, cps, out):
                 hashes[p] = h
         write_json(Path(cp["dir"]) / "sealed.json", {"files": hashes, "at": now_iso()})
         cp["sealed"] = True
+        ppaths = sorted(set(p for m in meta.get("applied") or [] for p in (m.get("post") or {})))
+        entries = _entries(root, cdir, ppaths)
+        if entries is not None:
+            cp["post_commands"] = entries
         write_json(rdir / "run.json", meta)
         out.update(status="sealed", dir=cp["dir"], after_group=group, paths=len(hashes))
     finally:
@@ -1691,6 +1707,9 @@ def cmd_revert(a):
         return 1
     try:
         d = runs_load(cdir)
+        if getattr(a, "resume", False) and _settle_committed(rdir, meta, root, cdir, d, applied, out):
+            print(jdump(out))
+            return 0 if out["status"] == "already-committed" else 1
         cps = meta.get("checkpoints") or []
         for marker in reversed(applied):
             for cp in reversed([c for c in cps if c.get("after_group") == marker["group"]]):
@@ -1779,6 +1798,108 @@ def cmd_forget(a):
         lock.release()
     print(jdump(out))
     return 0
+
+
+def _patch_paths(root, patch_path):
+    """Every path a patch touches (mode-only and binary paths too), from `git apply --numstat`."""
+    _, out, _ = git(["apply", "--numstat", "-z", str(patch_path)], str(root), check=False)
+    recs = out.decode("utf-8", "surrogateescape").split("\0")
+    return sorted(set(r.split("\t", 2)[2] for r in recs if r.count("\t") >= 2))
+
+
+def _entries(root, cdir, paths, rev=None):
+    """{path: "<mode> <blob>" | None} for paths - in commit `rev`, or (no rev) as the working tree
+    would be staged now, via a temp index under cdir (never the user's index). None (not a dict)
+    when either form fails (e.g. `rev` pruned); a per-path None in a dict means absent there."""
+    res = {p: None for p in paths}
+    gx = ["git", "-c", "core.hooksPath=" + os.devnull]
+    if rev is not None:
+        if rev:
+            rc, out, _ = sh(gx + ["ls-tree", "-r", "-z", "--full-tree", rev], cwd=str(root))
+            if rc != 0:
+                return None
+            for rec in out.decode("utf-8", "surrogateescape").split("\0"):
+                if "\t" in rec:
+                    m, p = rec.split("\t", 1)
+                    if p in res:
+                        res[p] = "%s %s" % (m.split()[0], m.split()[2])
+        return res
+    idx = Path(cdir) / ("deep-mix-index-%s" % uuid.uuid4().hex[:8])
+    env = dict(os.environ, GIT_INDEX_FILE=str(idx))
+    try:
+        rc, _, _ = sh(gx + ["rev-parse", "--verify", "-q", "HEAD"], cwd=str(root))
+        if rc == 0 and sh(gx + ["read-tree", "HEAD"], cwd=str(root), env=env)[0] != 0:
+            return None
+        if paths:
+            data = b"".join(p.encode("utf-8", "surrogateescape") + b"\0" for p in paths)
+            if sh(gx + ["update-index", "--add", "--remove", "-z", "--stdin"], cwd=str(root),
+                  input_bytes=data, env=env)[0] != 0:
+                return None
+        rc, out, _ = sh(gx + ["ls-files", "-s", "-z"], cwd=str(root), env=env)
+        if rc != 0:
+            return None
+        for rec in out.decode("utf-8", "surrogateescape").split("\0"):
+            if "\t" in rec:
+                m, p = rec.split("\t", 1)
+                if p in res:
+                    res[p] = "%s %s" % (m.split()[0], m.split()[1])
+        return res
+    finally:
+        try:
+            idx.unlink()
+        except OSError:
+            pass
+
+
+def _settle_committed(rdir, meta, root, cdir, d, applied, out):
+    """`revert --resume`: is this run's applied result in a commit made after the apply? Per
+    non-empty marker - committed when HEAD moved off head_at_apply, every patch path in HEAD is
+    at its post-apply (or a sealed post-command) entry, and the range introduced at least one of
+    them; unknown when the marker has no evidence (older launcher, interrupted apply) or either
+    commit's tree can't be read (pruned head_at_apply), or HEAD is unborn after a born apply. All
+    committed -> forget the run, touch nothing, already-committed. Some -> revert-conflict, kept.
+    None -> False (today's revert path). Never writes the tree."""
+    rc, head, _ = git(["rev-parse", "--verify", "-q", "HEAD"], str(root), check=False)
+    head = head.decode().strip() if rc == 0 else ""
+    cps = meta.get("checkpoints") or []
+    live, committed = [], []
+    for m in applied:
+        if m.get("empty"):
+            continue
+        try:
+            if not Path(m["patch"]).read_bytes().strip():
+                continue
+        except (OSError, KeyError, TypeError):
+            pass
+        live.append(m)
+        post, at = m.get("post"), m.get("head_at_apply")
+        if m.get("pending") or not isinstance(post, dict) or not isinstance(at, str) or head == at:
+            continue
+        if at and not head:  # HEAD unborn after a born apply (e.g. orphan checkout): unknown
+            continue
+        H = _entries(root, cdir, list(post), rev=head)
+        A = _entries(root, cdir, list(post), rev=at)
+        if H is None or A is None:
+            continue
+        ok = all(H[p] == post[p] or any(p in (c.get("post_commands") or {})
+                                        and H[p] == c["post_commands"][p] for c in cps) for p in post)
+        if ok and any(H[p] != A[p] for p in post):
+            committed.append(m)
+    if not committed:
+        return False
+    groups = [m.get("group") for m in committed]
+    if len(committed) < len(live):
+        out.update(status="revert-conflict", committed=groups, reason="partially committed: group(s) %s "
+                   "are in a commit made after the apply, %s not - kept" % (", ".join(groups), ", ".join(
+                       m.get("group") for m in live if m not in committed)))
+        return True
+    d["applied"] = [m for m in d["applied"] if m.get("run_id") != meta["run_id"]]
+    runs_save(cdir, d)
+    meta["applied"] = []
+    meta["forgotten_at"] = now_iso()
+    write_json(rdir / "run.json", meta)
+    out.update(status="already-committed", committed=groups, head_at_apply=committed[0]["head_at_apply"])
+    return True
 
 
 def _in_head(root, cdir, patch_path):
@@ -2118,6 +2239,7 @@ def main(argv=None):
     p.add_argument("result")
 
     p = sub.add_parser("revert")
+    p.add_argument("--resume", action="store_true")
     p.add_argument("result")
 
     p = sub.add_parser("forget")
