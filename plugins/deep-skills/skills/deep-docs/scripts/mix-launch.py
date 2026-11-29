@@ -26,6 +26,10 @@ Commands (each prints JSON, except `resolve --floor` and the run path line):
   checkpoint RESULT                       after an apply, before the caller runs commands
                                           (sync, codegen, format): save the run's --allow
                                           paths' bytes so `revert` can undo that output
+  checkpoint --after-commands RESULT      right after those commands finish: seal the
+                                          checkpoint with the paths' hashes; `revert` restores
+                                          only paths still at the sealed (command-output)
+                                          state and keeps any later change (revert-conflict)
   revert  RESULT                          restore the run's checkpoints (if any), then
                                           reverse every applied group of a run
   forget  (RESULT | --run-id ID [--cwd D]) drop a run's applied markers once its change
@@ -1442,26 +1446,43 @@ def _claims(d, run_id, root, cdir):
 
 def _restore_checkpoint(root, cdir, d, run_id, cp_dir):
     """Put this run's --allow paths back to the bytes saved in cp_dir (paths created after the
-    checkpoint are deleted). Never reads HEAD; never writes a path outside the saved rules or a
-    path another run claims. Returns (restored, skipped)."""
+    checkpoint are deleted) - but only paths whose current content is explained: still at the
+    hash sealed by `checkpoint --after-commands` (command output). Any other change (a user edit
+    after the commands, or any change at all when the checkpoint was never sealed) is diverged:
+    then nothing is written and the diverged paths are returned. Never reads HEAD; never writes
+    a path outside the saved rules or a path another run claims. Returns (restored, skipped,
+    diverged)."""
     man = read_json(Path(cp_dir) / "manifest.json")
     files, rules, saved_skips = man.get("files", {}), man.get("rules", []), set(man.get("skipped", []))
+    try:
+        sealed = read_json(Path(cp_dir) / "sealed.json").get("files", {})
+    except (OSError, ValueError, AttributeError):
+        sealed = None
     claimed = _claims(d, run_id, root, cdir)
     cand = _allow_paths(root, rules) | set(files)
-    restored, skipped = [], set(p for p in saved_skips if p in cand)
-    pre = tree_state(root)
+    skipped = set(p for p in saved_skips if p in cand)
+    todo, diverged = [], []
     for p in sorted(cand - saved_skips):
         if claimed(p):
             skipped.add(p)
             continue
-        dst = os.path.join(str(root), p)
         want = files.get(p, "missing")
-        have = file_hash(dst)
+        have = file_hash(os.path.join(str(root), p))
         if have == want:
             continue
         if have == "dir":
             skipped.add(p)
             continue
+        if sealed is not None and have == sealed.get(p, "missing"):
+            todo.append((p, want))
+        else:
+            diverged.append(p)
+    if diverged:
+        return [], sorted(skipped), diverged
+    restored = []
+    pre = tree_state(root)
+    for p, want in todo:
+        dst = os.path.join(str(root), p)
         if os.path.lexists(dst):
             os.unlink(dst)
         if want != "missing":
@@ -1475,7 +1496,7 @@ def _restore_checkpoint(root, cdir, d, run_id, cp_dir):
         restored.append(p)
     if restored:
         fold_in(d, pre, tree_state(root))
-    return restored, sorted(skipped)
+    return restored, sorted(skipped), []
 
 
 def cmd_checkpoint(a):
@@ -1494,6 +1515,8 @@ def cmd_checkpoint(a):
         return 0
     group = applied[-1].get("group")
     cps = meta.setdefault("checkpoints", [])
+    if getattr(a, "after_commands", False):
+        return _seal_checkpoint(rdir, meta, root, cdir, group, cps, out)
     if any(c.get("after_group") == group for c in cps):
         out.update(status="exists", reason="group %s already has a checkpoint" % group)
         print(jdump(out))
@@ -1542,6 +1565,41 @@ def cmd_checkpoint(a):
     return 0
 
 
+def _seal_checkpoint(rdir, meta, root, cdir, group, cps, out):
+    """`checkpoint --after-commands`: record the post-command hash of every path the last
+    group's checkpoint covers, so `revert` can tell command output from later edits. The first
+    seal wins (a later call must not absorb later edits)."""
+    cp = next((c for c in cps if c.get("after_group") == group), None)
+    if cp is None:
+        out.update(status="no-checkpoint", reason="group %s has no checkpoint to seal" % group)
+        print(jdump(out))
+        return 0
+    if cp.get("sealed") or (Path(cp["dir"]) / "sealed.json").exists():
+        out.update(status="exists", reason="group %s checkpoint already sealed" % group)
+        print(jdump(out))
+        return 0
+    lock = RepoLock(cdir, meta["run_id"] + "-checkpoint", lambda m: eprint(m))
+    if not lock.acquire():
+        out.update(status="lock-timeout")
+        print(jdump(out))
+        return 1
+    try:
+        man = read_json(Path(cp["dir"]) / "manifest.json")
+        hashes = {}
+        for p in sorted(_allow_paths(root, man.get("rules", [])) | set(man.get("files", {}))):
+            h = file_hash(os.path.join(str(root), p))
+            if h != "dir":
+                hashes[p] = h
+        write_json(Path(cp["dir"]) / "sealed.json", {"files": hashes, "at": now_iso()})
+        cp["sealed"] = True
+        write_json(rdir / "run.json", meta)
+        out.update(status="sealed", dir=cp["dir"], after_group=group, paths=len(hashes))
+    finally:
+        lock.release()
+    print(jdump(out))
+    return 0
+
+
 def cmd_revert(a):
     rdir, meta, root, cdir = _load_result(a.result)
     applied = list(meta.get("applied", []))
@@ -1560,10 +1618,17 @@ def cmd_revert(a):
         cps = meta.get("checkpoints") or []
         for marker in reversed(applied):
             for cp in reversed([c for c in cps if c.get("after_group") == marker["group"]]):
-                restored, skipped = _restore_checkpoint(root, cdir, d, meta["run_id"], cp["dir"])
+                restored, skipped, diverged = _restore_checkpoint(root, cdir, d, meta["run_id"], cp["dir"])
                 out.setdefault("restored", []).extend(p_ for p_ in restored if p_ not in out["restored"])
                 out.setdefault("restore_skipped", []).extend(p_ for p_ in skipped
                                                              if p_ not in out["restore_skipped"])
+                if diverged:
+                    out.update(status="revert-conflict", diverged=diverged,
+                               reason="group %s: %d allowed path(s) changed after the commands ran - kept"
+                               % (marker["group"], len(diverged)))
+                    break
+            if out["status"] == "revert-conflict":
+                break
             p = Path(marker["patch"])
             if not marker.get("empty") and p.read_bytes().strip():
                 rc, _, err = git(["apply", "-R", "--check", "--binary", str(p)], str(root), check=False)
@@ -1955,6 +2020,7 @@ def main(argv=None):
     p.add_argument("result")
 
     p = sub.add_parser("checkpoint")
+    p.add_argument("--after-commands", action="store_true")
     p.add_argument("result")
 
     p = sub.add_parser("revert")
