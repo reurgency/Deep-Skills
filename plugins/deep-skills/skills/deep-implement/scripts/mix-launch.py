@@ -82,6 +82,7 @@ VER = r"\d+(?:[.-]\d+)*"
 IS_WIN = os.name == "nt"
 MARKER = ".deep-mix"
 LOCK_WAIT_S = int(os.environ.get("DEEP_MIX_LOCK_WAIT", "600"))   # maintainers: tests lower it
+LOCK_INCOMPLETE_GRACE_S = int(os.environ.get("DEEP_MIX_LOCK_GRACE", "10"))   # empty/unparseable lock = still being written
 CLEANUP_AGE_S = 3600
 MAX_PARALLEL = 8
 HERE = Path(__file__).resolve().parent
@@ -565,19 +566,50 @@ class RepoLock:
                            "at": now_iso()}).encode()
         while True:
             try:
-                fd = os.open(str(self.path), os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o644)
-                with os.fdopen(fd, "wb") as fh:
-                    fh.write(body)
+                # Publish atomically: write a sibling temp file, then hard-link it into place.
+                # os.link is exclusive (FileExistsError when held), so the lock is never seen empty.
+                tmp = str(self.path) + ".tmp-" + uuid.uuid4().hex[:8]
+                linked = False
+                try:
+                    with open(tmp, "wb") as fh:
+                        fh.write(body)
+                    try:
+                        os.link(tmp, str(self.path))
+                        linked = True
+                    except FileExistsError:
+                        raise
+                    except OSError:
+                        pass   # no hard-link support here - fall back to exclusive create below
+                finally:
+                    try:
+                        os.unlink(tmp)
+                    except OSError:
+                        pass
+                if not linked:
+                    fd = os.open(str(self.path), os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o644)
+                    with os.fdopen(fd, "wb") as fh:
+                        fh.write(body)
                 self.held = True
                 return True
             except FileExistsError:
                 pass
             try:
                 raw = self.path.read_bytes()
-                owner = json.loads(raw.decode("utf-8", "replace") or "{}")
-            except (OSError, ValueError):
-                raw, owner = None, {}
-            if raw is not None and not pid_alive(owner.get("pid"), owner.get("pid_start_time")):
+                age = time.time() - os.stat(str(self.path)).st_mtime
+            except OSError:
+                raw, age = None, 0.0
+            try:
+                owner = json.loads(raw.decode("utf-8", "replace")) if raw is not None else {}
+            except ValueError:
+                owner = {}
+            if not isinstance(owner, dict):
+                owner = {}
+            if not owner.get("pid"):
+                # empty or unparseable: still being written (live) until it outlives the grace
+                dead = raw is not None and age >= LOCK_INCOMPLETE_GRACE_S
+            else:
+                dead = raw is not None and not pid_alive(owner.get("pid"), owner.get("pid_start_time"))
+            if dead:
                 try:
                     if self.path.read_bytes() == raw:   # still the same dead owner
                         self.path.unlink()
