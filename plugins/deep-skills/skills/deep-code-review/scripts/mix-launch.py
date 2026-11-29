@@ -31,7 +31,9 @@ Commands (each prints JSON, except `resolve --floor` and the run path line):
                                           only paths still at the sealed (command-output)
                                           state and keeps any later change (revert-conflict)
   revert  RESULT                          restore the run's checkpoints (if any), then
-                                          reverse every applied group of a run
+                                          reverse every applied group of a run (an apply
+                                          cut short is reversed, dropped if it never
+                                          landed, or kept as revert-conflict if partial)
   forget  (RESULT | --run-id ID [--cwd D]) drop a run's applied markers once its change
                                           is committed (or kept on purpose)
   cleanup [--run-ids ID ...]              remove leftovers of dead launchers (a result
@@ -1340,17 +1342,47 @@ def collect_and_apply(meta, result, root, wt, cdir, lock, run_id, allow, splits,
         if rc != 0:
             meta.update(status="apply-conflict", reason="git apply --check failed: " + err.strip()[:400])
             return
-        git(["apply", "--binary", str(diff_path)], str(root))
-        post = tree_state(root)
         marker = {"run_id": run_id, "group": "all", "patch": str(diff_path),
                   "patch_sha256": hashlib.sha256(patch).hexdigest(), "applied_at": now_iso(),
                   "result": str(result)}
-        fold_in(d, cur, post)
-        d["applied"].append(marker)
-        runs_save(cdir, d)
-        meta["applied"].append(marker)
+        why = _apply_pending(meta, result / "run.json", d, cdir, marker, root, diff_path)
+        if why:
+            meta.update(status="apply-conflict", reason=why)
+            return
+        fold_in(d, cur, tree_state(root))
+        _finalize_pending(meta, result / "run.json", d, cdir, marker)
     finally:
         lock.release()
+
+
+def _apply_pending(meta, run_json, d, cdir, marker, root, patch_path):
+    """Make the applied marker durable BEFORE the tree changes: `pending` in run.json first
+    (`revert` reads only run.json), then in the shared record, then `git apply`. A kill, signal
+    or crash anywhere after this leaves a marker that `revert` reconciles. Called under the lock,
+    after `apply --check` passed. Returns None when applied, else the apply-conflict reason."""
+    marker["pending"] = True
+    meta.setdefault("applied", []).append(marker)
+    write_json(run_json, meta)
+    d["applied"].append(marker)
+    runs_save(cdir, d)
+    rc, _, err = git(["apply", "--binary", str(patch_path)], str(root), check=False)
+    if rc == 0:
+        return None
+    frc, _, _ = git(["apply", "--check", "--binary", str(patch_path)], str(root), check=False)
+    if frc != 0:      # it landed partly: keep the pending marker for `revert`
+        return ("git apply failed part-way (it applied partly; `revert` will reconcile it): "
+                + err.strip()[:400])
+    d["applied"] = [m for m in d["applied"] if m is not marker]     # nothing landed
+    runs_save(cdir, d)
+    meta["applied"] = [m for m in meta["applied"] if m is not marker]
+    write_json(run_json, meta)
+    return "git apply failed: " + err.strip()[:400]
+
+
+def _finalize_pending(meta, run_json, d, cdir, marker):
+    marker.pop("pending", None)     # the same dict sits in d["applied"] and meta["applied"]
+    runs_save(cdir, d)
+    write_json(run_json, meta)
 
 
 def finish_run(meta, result, save, log_lines, t0):
@@ -1378,6 +1410,8 @@ def cmd_apply(a):
     rdir, meta, root, cdir = _load_result(a.result)
     if a.group not in meta.get("patches", {}):
         raise LaunchError("result has no group '%s' (groups: %s)" % (a.group, ", ".join(meta.get("patches", {}))))
+    if any(m.get("group") == a.group and m.get("pending") for m in meta.get("applied", [])):
+        raise LaunchError("group '%s' has an interrupted apply - run `revert %s` first" % (a.group, a.result))
     if any(m.get("group") == a.group for m in meta.get("applied", [])):
         raise LaunchError("group '%s' is already applied" % a.group)
     patch_path = Path(meta["patches"][a.group])
@@ -1401,16 +1435,19 @@ def cmd_apply(a):
                 return 1
             d = runs_load(cdir)
             pre = tree_state(root)
-            git(["apply", "--binary", str(patch_path)], str(root))
-            post = tree_state(root)
-            fold_in(d, pre, post)
             marker = {"run_id": meta["run_id"], "group": a.group, "patch": str(patch_path),
                       "patch_sha256": hashlib.sha256(patch).hexdigest(), "applied_at": now_iso(), "result": str(rdir)}
-            d["applied"].append(marker)
-            runs_save(cdir, d)
+            why = _apply_pending(meta, rdir / "run.json", d, cdir, marker, root, patch_path)
+            if why:
+                out.update(status="apply-conflict", reason=why)
+                print(jdump(out))
+                return 1
+            fold_in(d, pre, tree_state(root))
+            _finalize_pending(meta, rdir / "run.json", d, cdir, marker)
             out["status"] = "applied"
-        meta.setdefault("applied", []).append(marker)
-        write_json(rdir / "run.json", meta)
+        if marker.get("empty"):
+            meta.setdefault("applied", []).append(marker)
+            write_json(rdir / "run.json", meta)
         out["marker"] = marker
     finally:
         lock.release()
@@ -1545,6 +1582,10 @@ def cmd_checkpoint(a):
         out.update(status="no-checkpoint", reason="nothing applied")
         print(jdump(out))
         return 0
+    if applied[-1].get("pending"):
+        out.update(status="no-checkpoint", reason="last apply was interrupted - run `revert` first")
+        print(jdump(out))
+        return 0
     group = applied[-1].get("group")
     cps = meta.setdefault("checkpoints", [])
     if getattr(a, "after_commands", False):
@@ -1664,6 +1705,19 @@ def cmd_revert(a):
             p = Path(marker["patch"])
             if not marker.get("empty") and p.read_bytes().strip():
                 rc, _, err = git(["apply", "-R", "--check", "--binary", str(p)], str(root), check=False)
+                if rc != 0 and marker.get("pending"):
+                    frc, _, _ = git(["apply", "--check", "--binary", str(p)], str(root), check=False)
+                    if frc != 0:
+                        out.update(status="revert-conflict", reason="group %s: an apply was interrupted "
+                                   "part-way - kept" % marker["group"])
+                        break
+                    # the interrupted apply never landed: drop its marker, leave the tree alone
+                    d["applied"] = [m for m in d["applied"] if not (m.get("run_id") == marker["run_id"]
+                                                                    and m.get("group") == marker["group"])]
+                    meta["applied"] = [m for m in meta["applied"] if m.get("group") != marker["group"]]
+                    out["reverted"].append(marker["group"])
+                    out.setdefault("dropped_pending", []).append(marker["group"])
+                    continue
                 if rc != 0:
                     out.update(status="revert-conflict", reason="group %s: %s" % (marker["group"], err.strip()[:400]))
                     break
