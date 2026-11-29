@@ -1072,13 +1072,16 @@ def cmd_run(a):
     root = repo_root(cwd)
     if a.mode == "write" and root is None:
         raise LaunchError("--mode write needs --cwd inside a git repository")
+    # The child's cwd decides whether Codex sees a git repo: Windows readers run in a plain-file
+    # scratch copy with no .git, so they need --skip-git-repo-check even when --cwd is in a repo.
+    git_repo = root is not None and not (IS_WIN and a.mode != "write")
 
     if a.dry_run:
         res = Path("<result>")
         wd = res / "worktree" if (a.mode == "write" or IS_WIN) else cwd
         eff = effort_flag(a.family, a.model, a.effort, None)
         argv, _ = build_argv(a.family, shutil.which(mp_cli) or mp_cli, a.model, a.mode, wd, res, eff,
-                             res / "inputs" if a.input else None, "<session-id>", root is not None)
+                             res / "inputs" if a.input else None, "<session-id>", git_repo)
         print(jdump({"family": a.family, "mode": a.mode, "cwd": str(cwd), "workdir": str(wd), "argv": argv,
                      "allow": a.allow or [], "split": a.split or [], "input": a.input or [],
                      "note": "effort for gpt is decided from `codex debug models` at run time"}))
@@ -1185,7 +1188,7 @@ def cmd_run(a):
         session_id = str(uuid.uuid4())
         eff = effort_flag(a.family, a.model, a.effort, account)
         argv, stdin_mode = build_argv(a.family, det_path, a.model, a.mode, workdir, result, eff,
-                                      result / "inputs" if inputs else None, session_id, root is not None)
+                                      result / "inputs" if inputs else None, session_id, git_repo)
         meta["argv"] = argv
         meta["session_id"] = session_id
         save()
