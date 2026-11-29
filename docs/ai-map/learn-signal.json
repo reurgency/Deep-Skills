@@ -1,8 +1,8 @@
 {
  "_doc": "deep-docs Deep-Learn signal; forward-dependent reader (Distiller/Pattern Ledger) - Display-only today; see references/learn-signal.md",
  "generated": {
-  "indexed_against_commit": "26f6c396b998cd9f9890a9b712375535a5f0e37c",
-  "round": 3
+  "indexed_against_commit": "b36fc187ded86db5b0f4f1a2d2c584a93f2d5f0b",
+  "round": 4
  },
  "drift": [
   {
@@ -82,6 +82,18 @@
    "anchor": "plugins/deep-skills/skills/deep-bugfix/references/containment.md:19 (## Escalation: exported/shared symbol \u21d2 2 hops) - claim false",
    "verdict": "drifted",
    "round": 3
+  },
+  {
+   "subsystem": "shared-references",
+   "anchor": "plugins/deep-skills/skills/deep-code-review/references/model-map.md:75 (## Latest entries) - claim false",
+   "verdict": "drifted",
+   "round": 4
+  },
+  {
+   "subsystem": "shared-references",
+   "anchor": "plugins/deep-skills/skills/deep-code-review/scripts/mix-launch.py:568 (def acquire(self, wait_s=None):) - claim false",
+   "verdict": "drifted",
+   "round": 4
   }
  ],
  "undocumented": [
@@ -157,7 +169,7 @@
   },
   {
    "subsystem": "deep-implement",
-   "rounds_touched": 3
+   "rounds_touched": 4
   },
   {
    "subsystem": "deep-code-review",
@@ -165,7 +177,7 @@
   },
   {
    "subsystem": "deep-bugfix",
-   "rounds_touched": 2
+   "rounds_touched": 3
   },
   {
    "subsystem": "deep-docs",
@@ -173,11 +185,11 @@
   },
   {
    "subsystem": "deep-goal",
-   "rounds_touched": 2
+   "rounds_touched": 3
   },
   {
    "subsystem": "shared-references",
-   "rounds_touched": 2
+   "rounds_touched": 3
   },
   {
    "subsystem": "directives",

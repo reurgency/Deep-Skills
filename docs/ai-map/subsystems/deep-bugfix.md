@@ -3,7 +3,7 @@
 
 # deep-bugfix
 
-> **Load when:** editing or debugging the /deep-bugfix skill, its helper routing, proof, containment, or resume rules · **~tokens:** ~1.8k est
+> **Load when:** editing or debugging the /deep-bugfix skill, its helper routing, proof, containment, or resume rules · **~tokens:** ~2.2k est
 > **Deep ref:** [references/deep-bugfix.md](../references/deep-bugfix.md)
 
 ## Purpose
@@ -33,7 +33,7 @@ Diagnosis-first remediation of review findings, bug reports, or failing tests: c
 ## Data-flow summary
 
 - Intake → persisted scope and provisional clusters → diagnosis → fix → adversarial proof → containment → commit and status/summary updates. - `plugins/deep-skills/skills/deep-bugfix/SKILL.md:73 (### 1. Intake & normalize)` → `plugins/deep-skills/skills/deep-bugfix/SKILL.md:76 (### 2. Scope & round start)` → `plugins/deep-skills/skills/deep-bugfix/SKILL.md:82 (### 4. Per cluster: diagnose agent, then fix agent)` → `plugins/deep-skills/skills/deep-bugfix/SKILL.md:85 (### 5. Adversarial proof)` → `plugins/deep-skills/skills/deep-bugfix/SKILL.md:88 (### 6. Containment (blast radius))` → `plugins/deep-skills/skills/deep-bugfix/SKILL.md:94 (### 8. Statuses & round artifacts)`
-- Mixed-family fixes run in a temporary copy with an allowlist; applied markers and retained result folders support reversal and crash recovery. - `plugins/deep-skills/skills/deep-bugfix/references/clustering-and-diagnosis.md:99 (### Fix agent on another family (`--mix`))`; `plugins/deep-skills/skills/deep-bugfix/references/commit-and-handoff.md:46 (## Re-entry & resume)`
+- Mixed-family fixes run in a temporary copy with an allowlist; applied markers and retained result folders support reversal and crash recovery, and resume uses `revert --resume`, which closes a cluster as `fixed` when its commit already landed (`already-committed`). - `plugins/deep-skills/skills/deep-bugfix/references/clustering-and-diagnosis.md:99 (### Fix agent on another family (`--mix`))`; `plugins/deep-skills/skills/deep-bugfix/references/commit-and-handoff.md:46 (## Re-entry & resume)`
 - Shared model routing, host affordances, artifact structure, and launcher mechanics belong to the shared-references boundary. - `plugins/deep-skills/skills/deep-bugfix/references/clustering-and-diagnosis.md:39 (### Helper family (`--mix`) - launch-site rule)`; `plugins/deep-skills/skills/deep-bugfix/SKILL.md:41 (## Artifact wiring)`
 
 ## Anchors

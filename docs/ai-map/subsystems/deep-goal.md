@@ -3,7 +3,7 @@
 
 # deep-goal (conductor skill)
 
-> **Load when:** changing deep-goal launch, rigor, model mixing, dispatch, advance tests, review loops, resume, or reporting · **~tokens:** ~2k est
+> **Load when:** changing deep-goal launch, rigor, model mixing, dispatch, advance tests, review loops, resume, or reporting · **~tokens:** ~2.3k est
 > **Deep ref:** [references/deep-goal.md](../references/deep-goal.md)
 
 ## Purpose
@@ -34,7 +34,7 @@ Deep-goal walks a data-defined pipeline, runs interactive planning inline, dispa
 ## Data-flow summary
 
 - Launch resolves rigor, models and mix, checks deep-skills version 0.4.0 or newer, then records the launch state and frozen map. - `plugins/deep-goal/skills/deep-goal/references/conductor.md:10 (## 1. Launch sequence)`, `plugins/deep-goal/skills/deep-goal/SKILL.md:35 (## Launch: version handshake (deep-skills ≥ 0.4.0))`
-- Dispatch renders a minimal briefing, launches a stage lead with an explicit model and fallback, then copies actual helper and spend facts from the stage report. - `plugins/deep-goal/skills/deep-goal/references/conductor.md:127 (## 3. The dispatch loop)`
+- Dispatch renders a minimal briefing, launches a stage lead with an explicit model and fallback, then copies actual helper and spend facts from the stage report (each review round from its own report, once; triage copies none). - `plugins/deep-goal/skills/deep-goal/references/conductor.md:127 (## 3. The dispatch loop)`, `plugins/deep-goal/skills/deep-goal/references/conductor.md:136 (**Mix facts - copied, never re-derived**)`
 - Resume reuses frozen run state, rechecks needed external tools, and cleans orphaned mixed helpers before an incomplete stage is redispatched. - `plugins/deep-goal/skills/deep-goal/references/resume-and-report.md:27 (### 1.3 The resume walk)`, `plugins/deep-goal/skills/deep-goal/references/resume-and-report.md:78 (### 1.4 Mix on resume - re-read, re-check, clean up)`
 - Completion reports stages, assumptions, findings, blockers, loop results, actual models, estimated spend, and any worktree handoff. - `plugins/deep-goal/skills/deep-goal/references/resume-and-report.md:102 (### 2.2 Contents - section by section, each with its source of truth)`
 
@@ -63,6 +63,7 @@ Deep-goal walks a data-defined pipeline, runs interactive planning inline, dispa
 | Notifications | `plugins/deep-goal/skills/deep-goal/references/loop-and-budget.md:98 (## 4. Notifications)` |
 | Version handshake | `plugins/deep-goal/skills/deep-goal/SKILL.md:35 (## Launch: version handshake (deep-skills ≥ 0.4.0))` |
 | Dispatch | `plugins/deep-goal/skills/deep-goal/references/conductor.md:127 (## 3. The dispatch loop)` |
+| Mix facts copied per round | `plugins/deep-goal/skills/deep-goal/references/conductor.md:136 (**Mix facts - copied, never re-derived**)` |
 | Resume state | `plugins/deep-goal/skills/deep-goal/references/resume-and-report.md:27 (### 1.3 The resume walk)` |
 | Mix on resume | `plugins/deep-goal/skills/deep-goal/references/resume-and-report.md:78 (### 1.4 Mix on resume - re-read, re-check, clean up)` |
 | Report contents | `plugins/deep-goal/skills/deep-goal/references/resume-and-report.md:102 (### 2.2 Contents - section by section, each with its source of truth)` |
