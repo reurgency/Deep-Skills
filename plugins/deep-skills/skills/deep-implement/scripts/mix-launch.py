@@ -1952,11 +1952,16 @@ def cmd_batch(a):
                 eprint("%d/%d done - %s %s" % (len(results), total, jid, st))
         progress()
     except Interrupted:
-        for jid, (p, fh) in running.items():
-            try:
-                p.terminate()   # SIGTERM on POSIX: the run cleans up and reports interrupted
-            except OSError:
-                pass
+        # POSIX: SIGTERM, which the run turns into Interrupted, so it kills its CLI and cleans up.
+        # Windows: terminate() is TerminateProcess, which skips the run's cleanup and leaves its CLI
+        # (own process group) running. Skip it there: the run got the console Ctrl-C and is
+        # cleaning up; any run still alive after the wait below is tree-killed (taskkill /T /F).
+        if not IS_WIN:
+            for jid, (p, fh) in running.items():
+                try:
+                    p.terminate()
+                except OSError:
+                    pass
         for jid, (p, fh) in running.items():
             try:
                 p.wait(timeout=60)
