@@ -58,6 +58,10 @@ artifact + codebase + recorded preferences, but not the argument that produced i
 *tunes* this rather than inheriting it wholesale: continuity for diagnose→fix (one agent per
 cluster), a fresh adversarial agent for proof so the fixer can't grade itself
 (`docs/roadmap/DEEP-BUG-FIX-DESIGN.md:61-67`). Independence is the source of the catch.
+Since 0.4.0, `--mix` takes this one step further: a fresh agent of the same model still shares
+the author's training and habits, so the reviews can run on **another vendor's models**. Under
+mix, both reviews always run on a different family than the stage they review
+([deep-code-review decision 19](deep-code-review.md#19-another-model-family-reviews---mix-040)).
 
 ### 4. The last mile + evidence
 The signature failure the series hunts is the **last-mile problem**: code where the interface looks
@@ -102,7 +106,10 @@ non-portable UX surface (questions, notifications, model routing, attribution) w
 in `references/host-affordances.md` + `references/model-map.md` — since 0.3.0 model routing is three
 fixed levels (smartest / smarter / smart, a Claude and a GPT column) in one shared
 `references/model-map.json` copied into every skill, capped per run by `--max` and repinnable per
-repo via `.deep-skills/model-map.json` ([deep-code-review decision 9](deep-code-review.md#9-model-tier-resolution-and-the-haiku-ban)) — with per-host install via
+repo via `.deep-skills/model-map.json` ([deep-code-review decision 9](deep-code-review.md#9-model-tier-resolution-and-the-haiku-ban)); since 0.4.0 the map adds a
+Grok column, `latest:` entries and `--mix`, which runs a phase's helpers on another vendor's
+models so a review comes from a different family than the work it checks
+([deep-code-review decision 19](deep-code-review.md#19-another-model-family-reviews---mix-040)) — with per-host install via
 `plugins/deep-skills/HOSTS.md` (memory `deep-skills-cross-assistant-portability`). One concrete wart
 this surfaced — the `.claude/commands/` references in `deep-plan/references/in-session-commands.md` —
 was **clarified** (Claude-Code slash shortcut vs. keyword/NL invocation on other hosts), not deleted.

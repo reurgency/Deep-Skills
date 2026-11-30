@@ -7,7 +7,7 @@
 # Bug-fix round <N> - <effort-name>
 
 > **Started:** <YYYY-MM-DD> · **Source:** <findings.json path | bug report | failing test> · **Mode:** <collaborative | autonomous> · **Scope:** [scope.json](scope.json)
-> **Base:** <session model id> · **Max:** <smartest | smarter | smart> · **Models:** diagnose <id>, fix <id>, proof <id>< (sev ≥5) / <id> (sev <5)>, containment <id | scripted> <- note any access fallback as `<id> (fallback from <id>)`>
+> **Base:** <session model id> · **Max:** <smartest | smarter | smart> · **Helpers on:** <only when mix ≠ off, else omit: the family and whose helpers, e.g. `GPT (bugfix helpers)`, or `Claude (fallback from GPT: codex not logged in)`> · **Models:** diagnose <id>, fix <id>, proof <id>< (sev ≥5) / <id> (sev <5)>, containment <id | scripted> <- note any access fallback as `<id> (fallback from <id>)` or `<id> (fallback from <family>: <reason>)`; an external helper as `<role> <id> via <cli>` with its record notes (`(latest:<line>)`, `(pinned - codex reports no model)`), e.g. `diagnose gpt-6-astra (latest:astra) via codex`; under `--reproduce` the proof agent stays on base: `proof <id> (stays on <base family> - --reproduce needs test runs)`> · **External spend:** <only when mix ≠ off, else omit: summed launcher usage, e.g. `412k tokens ($3.10)`; `not counted` for helpers with no token counts>
 
 ---
 

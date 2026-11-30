@@ -23,6 +23,7 @@
 - [16. Machine-readable finding.json, certificate, report](#16-machine-readable-findingjson-certificate-report)
 - [17. No `scripts/load-active-cards.sh` — code-review is a producer, not a consumer](#17-no-scriptsload-active-cardssh--code-review-is-a-producer-not-a-consumer)
 - [18. The `--security` seam — documented but inert](#18-the-security-seam--documented-but-inert)
+- [19. Another model family reviews (`--mix`, 0.4.0)](#19-another-model-family-reviews---mix-040)
 
 ---
 
@@ -180,10 +181,18 @@ The synthesis rule was extended so these satisfy the chain requirement in their 
 
 **Why this choice.** Documenting the integration contract up front means the future `/deep-security` skill plugs into a fixed shape (same finder rules, same merge-into-one-report discipline) rather than forcing a redesign later — consistent with the series' "one aggregated, deduped report" contract (decision 10). The seam is honest about being inert so a user invoking it today isn't misled.
 
+## 19. Another model family reviews (`--mix`, 0.4.0)
+
+**What it does.** `--mix=<claude|gpt|grok|multi|off>` runs every finder and verifier on another vendor's models, at the same levels, through that vendor's command-line program (`codex`, `claude` or `grok`), started by the skill's own `scripts/mix-launch.py` (`references/multi-agent.md` § Helper family, `model-map.md` § Mix). The orchestrator - the scripted pre-pass, synthesis, the report - stays on the session's model. All helpers flip together; there are no split fleets. Inside deep-goal, both reviews (plan review, code review) always run on a different family than the stage they review; an override that breaks this is refused at launch (`model-map.md` § Repo override rule 8). A missing or logged-out CLI never refuses the run: the helpers run on the session's family and the report says so ("Code review ran on Claude, the same family that implemented - GPT wasn't available"). Mix is opt-in, and every mixed run prints one line naming the vendor that receives the code before any helper starts.
+
+**Alternatives considered / rejected.** (a) Running the whole stage in the other CLI - rejected: it needs these skills installed there plus full shell and git access; helpers need only the CLI. (b) Split fleets (half the finders on each family) - rejected by the user: one family per phase keeps the report and its model record simple. (c) Asking about mix on every deep-goal launch - rejected: it's opt-in, and the launch card's Change option covers it. (d) Keeping 0.3.0's one-family-per-run rule - dropped: it assumed a host can't reach another family's models, but a skill can start another assistant's CLI from the shell and read back its answer (verified 2026-11-27 with Codex and Claude Code).
+
+**Why this choice.** Decision 3's independence principle, taken one step further. A fresh agent of the same model hasn't seen the implementation transcript, but it still shares the author model's training and habits - so it tends to accept the same wrong assumptions. A reviewer from another vendor shares fewer of those blind spots. Keeping the lead on base means the report, the severity scale and the synthesis stay identical whichever family found the issues.
+
 ---
 
 ### Cross-references to shared series context
-- **Independence through fresh eyes** (decision 3) is series principle #1, shared with deep-plan-review.
+- **Independence through fresh eyes** (decision 3) is series principle #1, shared with deep-plan-review; `--mix` (decision 19) extends it to another model family.
 - **The last-mile problem** (decisions 4–5) is the signature failure the whole series hunts.
 - **Evidence required** (decisions 4, 8, every lens) — `path:line`, named symbol, or observed behavior; no vague "consider improving" (guardrail `SKILL.md:93`).
 - **Deep-Learn data source** (decision 16) — code-review's `findings.json` is the loop's input; the upstream skills consume the resulting cards (decision 17).

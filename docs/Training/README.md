@@ -45,7 +45,7 @@ vocabulary from earlier ones.
 
 > **Optional add-on (free, separate plugin):** [`/deep-goal`](deep-goal.md) — an autonomous,
 > rigor-gated **conductor** that runs the whole six-skill relay from one invocation. It is
-> **not a seventh bundled skill**: it ships as its own plugin, requires deep-skills ≥ 0.3.0,
+> **not a seventh bundled skill**: it ships as its own plugin, requires deep-skills ≥ 0.4.0,
 > and the six core skills never require it. Learn the six by hand first — its page assumes
 > all of them. (HTML edition: [`html/deep-goal.html`](html/deep-goal.html).)
 

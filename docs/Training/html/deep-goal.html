@@ -41,7 +41,8 @@
     <span class="chip"><span class="d"></span> Artifacts, never transcripts</span>
     <span class="chip"><span class="d"></span> Advance test, not narratives</span>
     <span class="chip"><span class="d"></span> Models: smartest · smarter · smart</span>
-    <span class="chip"><span class="d"></span> Requires deep-skills ≥ 0.3.0</span>
+    <span class="chip"><span class="d"></span> Mix: Claude · GPT · Grok</span>
+    <span class="chip"><span class="d"></span> Requires deep-skills ≥ 0.4.0</span>
   </div>
 </section>
 
@@ -117,15 +118,15 @@
   <p>Rigor picks <i>which</i> stages run; <b><code>--max</code></b> picks <i>what model each stage runs on</i>. deep-goal uses the same model map as every deep-skills skill (<code>references/model-map.json</code> for the models, <code>references/model-map.md</code> for the rules). Three levels, each pinned to specific models — they don't shift with the model you happen to be chatting in:</p>
   <div class="tbl-wrap reveal">
     <table>
-      <thead><tr><th style="width:140px">Level</th><th>Claude</th><th>GPT</th></tr></thead>
+      <thead><tr><th style="width:140px">Level</th><th>Claude</th><th>GPT</th><th>Grok</th></tr></thead>
       <tbody>
-        <tr><td><b>smartest</b></td><td>Fable 5.2 (then Fable 5)</td><td>GPT-6.2 Astra (then GPT-6 Astra, GPT-5.6 Sol)</td></tr>
-        <tr><td><b>smarter</b></td><td>Opus 5.5 (then Opus 5)</td><td>GPT-6.2 Sol (then GPT-6 Sol, GPT-5.6 Terra)</td></tr>
-        <tr><td><b>smart</b></td><td>Sonnet 5.5 (then Sonnet 5)</td><td>GPT-6.2 Terra (then GPT-6.1 Terra)</td></tr>
+        <tr><td><b>smartest</b></td><td>Fable 5.2 (then Fable 5)</td><td>GPT-6.2 Astra (then GPT-6 Astra, GPT-5.6 Sol)</td><td>Grok 4.7</td></tr>
+        <tr><td><b>smarter</b></td><td>Opus 5.5 (then Opus 5)</td><td>GPT-6.2 Sol (then GPT-6 Sol, GPT-5.6 Terra)</td><td>Grok 4.7</td></tr>
+        <tr><td><b>smart</b></td><td>Sonnet 5.5 (then Sonnet 5)</td><td>GPT-6.2 Terra (then GPT-6.1 Terra)</td><td>Grok 4.7</td></tr>
       </tbody>
     </table>
   </div>
-  <p>A run stays in your session's model family. Smart is the floor — small models (Haiku, GPT Luna/mini/nano) never run. What each stage runs on, by <code>--max</code> (Claude models shown):</p>
+  <p>Without <code>--mix</code>, a run uses your session's model family; Grok runs only as a mix family. Each list starts with the newest model of its line your account has (<code>latest</code>), never below the pinned model shown. Smart is the floor — small models (Haiku, GPT Luna/mini/nano) never run. What each stage runs on, by <code>--max</code> (Claude models shown):</p>
   <div class="tbl-wrap reveal">
     <table>
       <thead><tr><th style="width:220px">Stage</th><th><code>--max=smartest</code></th><th><code>--max=smarter</code></th><th><code>--max=smart</code></th></tr></thead>
@@ -145,6 +146,10 @@
     <div class="callout note" style="margin:0"><span class="t">Can't reach a model?</span><p>If your plan or org blocks one, the stage tries the same level's previous generation, then the next level down — never below smart. <code>pipeline.md</code> and the run report record the model that actually ran (e.g. "smartest ran on Fable 5"). On hosts without background agents each stage's lead runs in your session; helper agents still use the level you chose.</p></div>
   </div>
   <div class="callout why">
+    <span class="t">Mix — why another family reviews</span>
+    <p><code>--mix=gpt</code> (in a Claude session) puts the helpers of plan review, code review and docs on GPT; plan, implement and bug fix stay on Claude. <code>--mix=multi</code> rotates all three: plan Claude, plan review GPT, implement Grok, code review Claude, bug fix GPT, docs Grok. A second instance of the same model tends to share the author's blind spots; a model from another vendor shares fewer — so <b>both reviews always run on a different family than the stage they review</b>. Stage leads stay on your session; only helpers flip. Mix needs the other family's CLI (<code>codex</code>, <code>claude</code> or <code>grok</code>) installed and logged in; missing, its helpers stay on your family and the card says so. Off unless you ask; every mixed run names the vendor that gets your code.</p>
+  </div>
+  <div class="callout why">
     <span class="t">Customizing — <code>.deep-skills/model-map.json</code></span>
     <p>Drop this file at your repo root to repin a model or move a stage's level — for every deep-skills skill and deep-goal. Only the keys you change; it merges over the shipped map and is validated at launch (an invalid file stops the run before anything is written). Example — run docs on Opus 5.5 when you choose smartest: <code>{"stages":{"smartest":{"docs":"smarter"}}}</code></p>
   </div>
@@ -154,7 +159,7 @@
   <div class="sec-tag">How a run works</div>
   <h2>Launch to report, module by module</h2>
   <ol class="steps">
-    <li><span class="module">Module 1</span><h4>Launch: questions, handshake &amp; the launch card</h4><p>Re-entry check first (a prior <code>pipeline.md</code> → resume/fresh question) → missing rigor and/or <code>--max</code> asked as <b>one batched question set</b> (rigor recommends mvp; max recommends your current model's level, previewing each stage's model) → per-stage models resolved (<code>--dry-run</code> stops here) → <b>version handshake</b>: deep-skills ≥ 0.3.0 or a polite refusal → the <b>launch card</b>: goal, effort name, rigor, max, the model each stage will run on, at most one warning line. At <b>mvp/prod it waits</b> for Launch (also confirms the effort name) · change rigor or max · edit goal or name · cancel — <b>nothing is written before Launch</b>. At yolo/poc it prints and goes. Then the initial <code>pipeline.md</code> is written; even a crash during planning is resumable.</p></li>
+    <li><span class="module">Module 1</span><h4>Launch: questions, handshake &amp; the launch card</h4><p>Re-entry check first (a prior <code>pipeline.md</code> → resume/fresh question) → missing rigor and/or <code>--max</code> asked as <b>one batched question set</b> (rigor recommends mvp; max recommends your current model's level, previewing each stage's model) → per-stage models resolved (<code>--dry-run</code> stops here) → <b>version handshake</b>: deep-skills ≥ 0.4.0 or a polite refusal → the <b>launch card</b>: goal, effort name, rigor, max, the model each stage will run on (plus, under mix, the helper family per stage and a vendor line), at most one warning line. At <b>mvp/prod it waits</b> for Launch (also confirms the effort name) · change rigor, max or mix · edit goal or name · cancel — <b>nothing is written before Launch</b>. At yolo/poc it prints and goes. Then the initial <code>pipeline.md</code> is written; even a crash during planning is resumable.</p></li>
     <li><span class="module">Module 2</span><h4>Preview with <code>--dry-run</code></h4><p>Say <i>"preview the run"</i>: prints the resolved stage list with per-stage modes/flags and models, triage threshold, re-review cap, gates, and uncalibrated cost bands — then stops. Dispatches nothing, writes nothing, needs no handshake. The cheapest question you can ask the add-on.</p></li>
     <li><span class="module">Module 3</span><h4>The planning window</h4><p>Autonomous (yolo/poc): one dispatched <code>deep-plan --autonomous --effort=&lt;slug&gt;</code> (+ columbo per the map) — zero questions; every self-answered decision lands as an <b>Assumptions</b> row, reproduced verbatim in the run report. Interactive (mvp/prod): <code>/deep-plan</code> inline with the map's <code>--rounds</code> and <code>--confirmed</code> (the card already confirmed the goal), on your current model. Planning completes when <code>plan.md</code> exists — the autonomy boundary. <b>Already planned?</b> An interactive standalone <code>/deep-plan</code> offers to hand off to deep-goal; or say <i>"continue from my plan"</i> (<code>--from-plan</code>) — the plan is adopted and the run starts at plan review (mvp/prod) or implement (yolo/poc).</p></li>
     <li><span class="module">Module 4</span><h4>Dispatch + advance test</h4><p>Per stage: mark <code>in-flight</code> → render the stage briefing (the subagent's <b>entire prompt</b>) → one fresh subagent → advance test → complete the record. One stage in flight at a time. Triage is a <b>second dispatch</b> of deep-code-review, tested on findings.json statuses + the certificate's Triage outcomes table. The conductor is <b>read-only on manifest stage lines</b>.</p></li>
@@ -210,7 +215,7 @@
   </div>
   <div class="callout decision">
     <span class="t">The two core hooks it leans on (free-tier features)</span>
-    <p><code>deep-plan --autonomous --effort=&lt;slug&gt; [--columbo] [--rounds=&lt;n&gt;]</code> and <code>deep-code-review --triage --auto-accept-min=&lt;sev&gt;</code> are free-standing deep-skills features — useful without deep-goal, documented on their own skill pages. deep-skills 0.3.0 added what this version also relies on: <code>--max</code> on every skill and deep-plan's <code>--confirmed</code>. That's why the handshake requires ≥ 0.3.0.</p>
+    <p><code>deep-plan --autonomous --effort=&lt;slug&gt; [--columbo] [--rounds=&lt;n&gt;]</code> and <code>deep-code-review --triage --auto-accept-min=&lt;sev&gt;</code> are free-standing deep-skills features — useful without deep-goal, documented on their own skill pages. deep-skills 0.3.0 added <code>--max</code> on every skill and deep-plan's <code>--confirmed</code>; 0.4.0 added <code>--mix</code> on every skill, the shared mix launcher, and the model map this version freezes for each run. That's why the handshake requires ≥ 0.4.0.</p>
   </div>
 </section>
 
@@ -274,11 +279,12 @@
       <dt>Output</dt><dd>The six skills' own artifacts + <code>pipeline.md</code> (state) + <code>run-report.md</code> (accountability)</dd>
       <dt>Interactivity</dt><dd>Planning window only; then gates and budget pauses, nothing else waits</dd>
       <dt>Models</dt><dd>smartest (Fable 5.2) · smarter (Opus 5.5) · smart (Sonnet 5.5); <code>--max</code> picks each stage's model, default = your current model's level; interactive planning runs in your session</dd>
-      <dt>Launch card</dt><dd>Goal, effort, rigor, max, model per stage, ≤ 1 warning; waits for Launch at mvp/prod</dd>
+      <dt>Mix</dt><dd><code>--mix</code> puts some stages' helpers on another family (Claude / GPT / Grok); stage leads stay on your session; both reviews always differ from the stage they review</dd>
+      <dt>Launch card</dt><dd>Goal, effort, rigor, max, model per stage, helper family + vendor line under mix, ≤ 1 warning; waits for Launch at mvp/prod</dd>
       <dt>From a plan</dt><dd><code>--from-plan</code> adopts your <code>/deep-plan</code> plan; starts at plan review (mvp/prod) or implement (yolo/poc)</dd>
       <dt>Advance test</dt><dd>Artifact at canonical path AND manifest line flipped (round-aware in the loop)</dd>
       <dt>Hard rules</dt><dd>Never writes code/plans/reviews/docs; read-only on stage lines; artifacts are the only inter-stage channel; refuses at launch, never mid-run</dd>
-      <dt>Requires</dt><dd>deep-skills ≥ 0.3.0 (verified at launch); core never requires deep-goal back</dd>
+      <dt>Requires</dt><dd>deep-skills ≥ 0.4.0 (verified at launch); core never requires deep-goal back</dd>
     </dl>
   </div>
 </section>

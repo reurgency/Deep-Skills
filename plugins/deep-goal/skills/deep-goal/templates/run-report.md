@@ -12,6 +12,7 @@
 > **Goal:** <one-line goal as invoked>
 > **Rigor:** `<level>` (source: <shipped templates/rigor-map.json | repo override .deep-skills/rigor-map.json>) · **Outcome:** <complete - N/N dispatches | complete with CONTINUE blockers - N/N dispatches>
 > **Max:** `<tier>` (source: <flag | asked | default>) · **Base:** `<model-id>`< (resumed on `<model-id>` - inline stages after the resume ran there)>
+> **Mix:** `<off | claude | gpt | grok | multi>` (source: <flag | override | off>)< · helpers on <Family>: <stages> - their code and diffs went to <Vendor>>
 > **State:** [pipeline.md](pipeline.md) · [manifest.md](manifest.md)
 
 ## Stages run
@@ -80,12 +81,18 @@ The loop's ledger, from pipeline.md (snapshots stay there - plumbing, not outcom
 
 ## Spend - uncalibrated estimates
 
-Heuristic bands per `rigor-levels.md` § Cost bands, refined by observed usage where the host surfaced it - **estimates, never measurements**. The **Model** column is the model each stage lead **actually ran on** (pipeline.md's Stage list after dispatch - `references/conductor.md` § 3), with its level; helper agents inside a stage are listed in that stage's own report header.
+Heuristic bands per `rigor-levels.md` § Cost bands, refined by observed usage where the host surfaced it - **estimates, never measurements**. The **Model** column is the model each stage lead **actually ran on** (pipeline.md's Stage list after dispatch - `references/conductor.md` § 3), with its level - always your session's family. **Helper family / Helper model** are what the stage's helpers actually ran on, copied from its own report header (`-` / `base` when they stayed on your family); every helper is listed in that stage's own report header.
 
-| Stage | Model (actually ran) | Spend (est) |
-|---|---|---|
-| <stage> | <tier: model-id[ (fallback from model-id)] \| your session: model-id (inline) \| adopted - not run> | ~<N>k |
-| **Total** | | **~<N>k tokens** |
+| Stage | Model (actually ran) | Helper family | Helper model | Spend (est) |
+|---|---|---|---|---|
+| <stage> | <tier: model-id[ (fallback from model-id)] \| your session: model-id (inline) \| adopted - not run> | <Family[ (fallback from family: reason)] \| base \| -> | <tier: model-id via cli[ (latest:line)][ (pinned - codex reports no model)] \| -> | ~<N>k[ + external <tokens>k (<usd>) \| + external not counted] |
+| **Total** | | | | **~<N>k tokens**< (incl. external <tokens>k; <usd> displayed, not summed)> |
+
+<!-- Mix notes (omit when mix was off), one plain line each, from mix_resolved.notes and the
+     records' Notes: every mix fallback ("Code review's helpers ran on Claude - Codex wasn't logged
+     in."), every reviews-rule note ("Code review ran on Claude, the same family that implemented -
+     Grok wasn't available."), and every "external not counted" stage (its tool reported no token
+     counts, so the total is low). -->
 
 <!-- If any stage ran on a fallback model, say so plainly here, e.g. "smartest ran on Fable 5
      (claude-fable-5) - no Fable 5.2 access this run." A degraded run is the user's best, but it is

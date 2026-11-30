@@ -3,45 +3,38 @@
 
 # deep-bugfix
 
-> **Load when:** editing or debugging the /deep-bugfix skill (clustering, diagnose/fix/proof agents, containment, resume rules, round artifacts) · **~tokens:** ~2.1k est
+> **Load when:** editing or debugging the /deep-bugfix skill, its helper routing, proof, containment, or resume rules · **~tokens:** ~2.2k est
 > **Deep ref:** [references/deep-bugfix.md](../references/deep-bugfix.md)
 
 ## Purpose
 
-Diagnosis-first remediation of accepted review findings (or a bug report / failing test): cluster by shared cause, re-diagnose independently, fix minimally, prove with a fresh adversarial agent, contain, commit. Fixes code only - no triage, no plan edits. - `plugins/deep-skills/skills/deep-bugfix/SKILL.md:3 (description)`
+Diagnosis-first remediation of review findings, bug reports, or failing tests: cluster defects, independently diagnose, fix minimally, prove, and contain before committing. It fixes code without making triage decisions or editing the plan. - `plugins/deep-skills/skills/deep-bugfix/SKILL.md:3 (description)`
 
 ## Entry points
 
-- `/deep-bugfix` plus natural-language triggers; flags `--autonomous --reproduce --worktree --learn --max=<smartest|smarter|smart>` - `plugins/deep-skills/skills/deep-bugfix/SKILL.md:4 (argument-hint)`
-- Three intake modes (findings.json, bug report, failing test) normalized to one defect list - `plugins/deep-skills/skills/deep-bugfix/references/intake.md:5 (## The three input modes)`
-- In-session `/skip-cluster`, `/show-proof`, `/widen` - `plugins/deep-skills/skills/deep-bugfix/SKILL.md:66 (## In-session commands)`
-- 9-step workflow: intake, scope, cluster, diagnose+fix, proof, containment, commit, statuses, hand-off - `plugins/deep-skills/skills/deep-bugfix/SKILL.md:72 (### 1. Intake & normalize)`
+- `/deep-bugfix` and natural-language triggers; flags include `--autonomous`, `--reproduce`, `--worktree`, `--learn`, `--max` and `--mix`. - `plugins/deep-skills/skills/deep-bugfix/SKILL.md:4 (argument-hint)`
+- Findings, a bug report, or a failing test normalize to one defect list. `/skip-cluster`, `/show-proof`, and `/widen` act during a run. - `plugins/deep-skills/skills/deep-bugfix/references/intake.md:5 (## The three input modes)`; `plugins/deep-skills/skills/deep-bugfix/SKILL.md:63 (## In-session commands)`
+- `--mix=<claude|gpt|grok|multi|off>` routes eligible helpers through another family's CLI; a review-to-fix chain does not pass this flag on. - `plugins/deep-skills/skills/deep-bugfix/SKILL.md:51 (## Inputs & flags)`
 
 ## Key types
 
-- Round dir `.deep-skills/<effort>/06-Bug-Fix/round-N/` holding `scope.json` (resume record, written before cluster work) - `plugins/deep-skills/skills/deep-bugfix/SKILL.md:45 (## Artifact wiring)`
-- `diagnosis-<CL-K>.md` - the fix agent's only cause input; header `Attempt:` - `plugins/deep-skills/skills/deep-bugfix/templates/diagnosis.md:13 (# Diagnosis - cluster)`
-- `fix-summary.md` - one record per closed cluster, appended incrementally - `plugins/deep-skills/skills/deep-bugfix/SKILL.md:41 (## Artifact wiring)`
-- Normalized defect (`id` CR-*/BF-*, `recommendation_hypothesis`) - `plugins/deep-skills/skills/deep-bugfix/references/intake.md:13 (## The normalized defect shape)`
-- Proof verdict `fixed | unproven | regressed` - `plugins/deep-skills/skills/deep-bugfix/references/proof-of-fix.md:55 (## The verdict - machine-readable, three values)`
-- `root-causes.json` (--learn only, proven clusters only) - `plugins/deep-skills/skills/deep-bugfix/templates/root-causes.json:20 ("proof")`
+- `scope.json` persists selected defects, provisional clusters, and external apply/revert markers; `diagnosis-<CL-K>.md` is the fix agent's only cause input. - `plugins/deep-skills/skills/deep-bugfix/SKILL.md:41 (## Artifact wiring)`; `plugins/deep-skills/skills/deep-bugfix/references/commit-and-handoff.md:46 (## Re-entry & resume)`
+- `fix-summary.md` records each closed cluster incrementally; `--learn` adds records only for proven clusters to `root-causes.json`. - `plugins/deep-skills/skills/deep-bugfix/references/commit-and-handoff.md:42 (## Fix summary (the durable record) - incremental appends)`; `plugins/deep-skills/skills/deep-bugfix/SKILL.md:51 (## Inputs & flags)`
+- Proof returns `fixed`, `unproven`, or `regressed`, with per-defect evidence. - `plugins/deep-skills/skills/deep-bugfix/references/proof-of-fix.md:53 (## The verdict - machine-readable, three values)`
 
 ## Invariants
 
-- Order per cluster never changes: fix, proof, containment, commit - `plugins/deep-skills/skills/deep-bugfix/references/commit-and-handoff.md:33 (## Prove-before-commit ordering (never reordered))`
-- Recommendation is a hypothesis; fix agent never re-diagnoses, only implements or returns `diagnosis-disputed` - `plugins/deep-skills/skills/deep-bugfix/SKILL.md:105 (## Guardrails)`
-- 2 attempts per cluster (diagnose+fix pair each); a dispute consumes one - `plugins/deep-skills/skills/deep-bugfix/references/clustering-and-diagnosis.md:84 (## Attempt cap)`
-- findings.json `accepted -> fixed` flips only on a `fixed` verdict; deferred/rejected untouched - `plugins/deep-skills/skills/deep-bugfix/references/proof-of-fix.md:70 (## Failed-proof policy)`
-- Proof agent tier: max if any sev >=5 or severity unset, else stage - `plugins/deep-skills/skills/deep-bugfix/references/proof-of-fix.md:9 (## The proof agent - fresh, adversarial, severity-gated)`
-- Containment blocks only on NEW failures; exported symbol widens to 2 hops - `plugins/deep-skills/skills/deep-bugfix/references/containment.md:15 (## Verdict: block only on NEW failures)`
-- Never commit on main/develop; never read .env during command discovery - `plugins/deep-skills/skills/deep-bugfix/SKILL.md:101 (## Guardrails)`
-- Cluster closed = any fix-summary record, or diagnosis first line `Superseded by` - `plugins/deep-skills/skills/deep-bugfix/references/commit-and-handoff.md:51 (## Re-entry & resume)`
+- A recommendation is a hypothesis. A fresh diagnose agent confirms the cause; the fix agent implements the diagnosis or disputes it. Each cluster has at most two diagnose-and-fix attempts. - `plugins/deep-skills/skills/deep-bugfix/SKILL.md:102 (## Guardrails)`; `plugins/deep-skills/skills/deep-bugfix/references/clustering-and-diagnosis.md:117 (## Attempt cap)`
+- Apply fix → proof → containment → commit. Only `fixed` plus clean containment permits a commit; findings change from `accepted` to `fixed` only on `fixed`. - `plugins/deep-skills/skills/deep-bugfix/references/commit-and-handoff.md:31 (## Prove-before-commit ordering (never reordered))`; `plugins/deep-skills/skills/deep-bugfix/SKILL.md:94 (### 8. Statuses & round artifacts)`
+- Proof uses the max tier for any severity ≥5 or unset severity, otherwise the stage tier. Containment blocks on new failures and widens to two hops when a changed symbol is exported across a package or app boundary (or on `/widen`). - `plugins/deep-skills/skills/deep-bugfix/references/clustering-and-diagnosis.md:25 (## Diagnose agent, then fix agent - two fresh agents per cluster)`; `plugins/deep-skills/skills/deep-bugfix/references/containment.md:15 (## Verdict: block only on NEW failures)`; `plugins/deep-skills/skills/deep-bugfix/references/containment.md:19 (## Escalation: exported/shared symbol ⇒ 2 hops)`
+- External helpers never run tests. Under `--reproduce`, proof remains on the base family; the orchestrator runs tests, containment, and commits. - `plugins/deep-skills/skills/deep-bugfix/references/clustering-and-diagnosis.md:39 (### Helper family (`--mix`) - launch-site rule)`
+- Never commit on main/develop or read `.env` or secrets during command discovery. - `plugins/deep-skills/skills/deep-bugfix/SKILL.md:102 (## Guardrails)`
 
 ## Data-flow summary
 
-- accepted finding -> cluster plan in scope.json -> diagnose agent writes diagnosis file -> fix agent -> proof agent -> containment -> commit -> status flip + fix-summary append - `plugins/deep-skills/skills/deep-bugfix/SKILL.md:75 (### 2. Scope & round start)` -> `plugins/deep-skills/skills/deep-bugfix/SKILL.md:81 (### 4. Per cluster: diagnose agent, then fix agent)` -> `plugins/deep-skills/skills/deep-bugfix/SKILL.md:84 (### 5. Adversarial proof)` -> `plugins/deep-skills/skills/deep-bugfix/SKILL.md:93 (### 8. Statuses & round artifacts)`
-- Crash resume: scope.json clusters minus closed minus fixed findings - `plugins/deep-skills/skills/deep-bugfix/references/commit-and-handoff.md:46 (## Re-entry & resume)`; reuse only an unrefuted diagnosis - `plugins/deep-skills/skills/deep-bugfix/references/clustering-and-diagnosis.md:84 (## Attempt cap)`
-- Seams: shared model map, host affordances, artifact structure, directive cards - `plugins/deep-skills/skills/deep-bugfix/SKILL.md:101 (## Guardrails)`, `plugins/deep-skills/skills/deep-bugfix/SKILL.md:25 (## Directive cards (Deep-Learn))`
+- Intake → persisted scope and provisional clusters → diagnosis → fix → adversarial proof → containment → commit and status/summary updates. - `plugins/deep-skills/skills/deep-bugfix/SKILL.md:73 (### 1. Intake & normalize)` → `plugins/deep-skills/skills/deep-bugfix/SKILL.md:76 (### 2. Scope & round start)` → `plugins/deep-skills/skills/deep-bugfix/SKILL.md:82 (### 4. Per cluster: diagnose agent, then fix agent)` → `plugins/deep-skills/skills/deep-bugfix/SKILL.md:85 (### 5. Adversarial proof)` → `plugins/deep-skills/skills/deep-bugfix/SKILL.md:88 (### 6. Containment (blast radius))` → `plugins/deep-skills/skills/deep-bugfix/SKILL.md:94 (### 8. Statuses & round artifacts)`
+- Mixed-family fixes run in a temporary copy with an allowlist; applied markers and retained result folders support reversal and crash recovery, and resume uses `revert --resume`, which closes a cluster as `fixed` when its commit already landed (`already-committed`). - `plugins/deep-skills/skills/deep-bugfix/references/clustering-and-diagnosis.md:99 (### Fix agent on another family (`--mix`))`; `plugins/deep-skills/skills/deep-bugfix/references/commit-and-handoff.md:46 (## Re-entry & resume)`
+- Shared model routing, host affordances, artifact structure, and launcher mechanics belong to the shared-references boundary. - `plugins/deep-skills/skills/deep-bugfix/references/clustering-and-diagnosis.md:39 (### Helper family (`--mix`) - launch-site rule)`; `plugins/deep-skills/skills/deep-bugfix/SKILL.md:41 (## Artifact wiring)`
 
 ## Anchors
 
@@ -51,28 +44,26 @@ Diagnosis-first remediation of accepted review findings (or a bug report / faili
 |---|---|
 | purpose | `plugins/deep-skills/skills/deep-bugfix/SKILL.md:3 (description)` |
 | flags | `plugins/deep-skills/skills/deep-bugfix/SKILL.md:4 (argument-hint)` |
-| intake modes | `plugins/deep-skills/skills/deep-bugfix/references/intake.md:5 (## The three input modes)` |
-| session commands | `plugins/deep-skills/skills/deep-bugfix/SKILL.md:66 (## In-session commands)` |
-| workflow | `plugins/deep-skills/skills/deep-bugfix/SKILL.md:72 (### 1. Intake & normalize)` |
-| scope.json | `plugins/deep-skills/skills/deep-bugfix/SKILL.md:45 (## Artifact wiring)` |
-| diagnosis file | `plugins/deep-skills/skills/deep-bugfix/templates/diagnosis.md:13 (# Diagnosis - cluster)` |
-| fix-summary | `plugins/deep-skills/skills/deep-bugfix/SKILL.md:41 (## Artifact wiring)` |
-| defect shape | `plugins/deep-skills/skills/deep-bugfix/references/intake.md:13 (## The normalized defect shape)` |
-| verdict | `plugins/deep-skills/skills/deep-bugfix/references/proof-of-fix.md:55 (## The verdict - machine-readable, three values)` |
-| root-causes | `plugins/deep-skills/skills/deep-bugfix/templates/root-causes.json:20 ("proof")` |
-| ordering | `plugins/deep-skills/skills/deep-bugfix/references/commit-and-handoff.md:33 (## Prove-before-commit ordering (never reordered))` |
-| hypothesis/dispute | `plugins/deep-skills/skills/deep-bugfix/SKILL.md:105 (## Guardrails)` |
-| attempt cap | `plugins/deep-skills/skills/deep-bugfix/references/clustering-and-diagnosis.md:84 (## Attempt cap)` |
-| status flip | `plugins/deep-skills/skills/deep-bugfix/references/proof-of-fix.md:70 (## Failed-proof policy)` |
-| proof tier | `plugins/deep-skills/skills/deep-bugfix/references/proof-of-fix.md:9 (## The proof agent - fresh, adversarial, severity-gated)` |
+| intake | `plugins/deep-skills/skills/deep-bugfix/references/intake.md:5 (## The three input modes)` |
+| session commands | `plugins/deep-skills/skills/deep-bugfix/SKILL.md:63 (## In-session commands)` |
+| mix flag | `plugins/deep-skills/skills/deep-bugfix/SKILL.md:51 (## Inputs & flags)` |
+| artifacts | `plugins/deep-skills/skills/deep-bugfix/SKILL.md:41 (## Artifact wiring)` |
+| applied markers | `plugins/deep-skills/skills/deep-bugfix/references/commit-and-handoff.md:46 (## Re-entry & resume)` |
+| summary | `plugins/deep-skills/skills/deep-bugfix/references/commit-and-handoff.md:42 (## Fix summary (the durable record) - incremental appends)` |
+| learn | `plugins/deep-skills/skills/deep-bugfix/SKILL.md:51 (## Inputs & flags)` |
+| verdict | `plugins/deep-skills/skills/deep-bugfix/references/proof-of-fix.md:53 (## The verdict - machine-readable, three values)` |
+| diagnosis | `plugins/deep-skills/skills/deep-bugfix/SKILL.md:102 (## Guardrails)` |
+| attempt cap | `plugins/deep-skills/skills/deep-bugfix/references/clustering-and-diagnosis.md:117 (## Attempt cap)` |
+| ordering | `plugins/deep-skills/skills/deep-bugfix/references/commit-and-handoff.md:31 (## Prove-before-commit ordering (never reordered))` |
+| statuses | `plugins/deep-skills/skills/deep-bugfix/SKILL.md:94 (### 8. Statuses & round artifacts)` |
+| tiers | `plugins/deep-skills/skills/deep-bugfix/references/clustering-and-diagnosis.md:25 (## Diagnose agent, then fix agent - two fresh agents per cluster)` |
 | containment | `plugins/deep-skills/skills/deep-bugfix/references/containment.md:15 (## Verdict: block only on NEW failures)` |
-| branch/.env | `plugins/deep-skills/skills/deep-bugfix/SKILL.md:101 (## Guardrails)` |
-| closed cluster | `plugins/deep-skills/skills/deep-bugfix/references/commit-and-handoff.md:51 (## Re-entry & resume)` |
-| flow: scope | `plugins/deep-skills/skills/deep-bugfix/SKILL.md:75 (### 2. Scope & round start)` |
-| flow: fix | `plugins/deep-skills/skills/deep-bugfix/SKILL.md:81 (### 4. Per cluster: diagnose agent, then fix agent)` |
-| flow: proof | `plugins/deep-skills/skills/deep-bugfix/SKILL.md:84 (### 5. Adversarial proof)` |
-| flow: statuses | `plugins/deep-skills/skills/deep-bugfix/SKILL.md:93 (### 8. Statuses & round artifacts)` |
-| crash resume scope | `plugins/deep-skills/skills/deep-bugfix/references/commit-and-handoff.md:46 (## Re-entry & resume)` |
-| crash resume reuse | `plugins/deep-skills/skills/deep-bugfix/references/clustering-and-diagnosis.md:84 (## Attempt cap)` |
-| model routing | `plugins/deep-skills/skills/deep-bugfix/SKILL.md:101 (## Guardrails)` |
-| directive cards | `plugins/deep-skills/skills/deep-bugfix/SKILL.md:25 (## Directive cards (Deep-Learn))` |
+| widened containment | `plugins/deep-skills/skills/deep-bugfix/references/containment.md:19 (## Escalation: exported/shared symbol ⇒ 2 hops)` |
+| helper family | `plugins/deep-skills/skills/deep-bugfix/references/clustering-and-diagnosis.md:39 (### Helper family (`--mix`) - launch-site rule)` |
+| branch and secrets | `plugins/deep-skills/skills/deep-bugfix/SKILL.md:102 (## Guardrails)` |
+| flow: intake | `plugins/deep-skills/skills/deep-bugfix/SKILL.md:73 (### 1. Intake & normalize)` |
+| flow: scope | `plugins/deep-skills/skills/deep-bugfix/SKILL.md:76 (### 2. Scope & round start)` |
+| flow: fix | `plugins/deep-skills/skills/deep-bugfix/SKILL.md:82 (### 4. Per cluster: diagnose agent, then fix agent)` |
+| flow: proof | `plugins/deep-skills/skills/deep-bugfix/SKILL.md:85 (### 5. Adversarial proof)` |
+| flow: containment | `plugins/deep-skills/skills/deep-bugfix/SKILL.md:88 (### 6. Containment (blast radius))` |
+| external fix | `plugins/deep-skills/skills/deep-bugfix/references/clustering-and-diagnosis.md:99 (### Fix agent on another family (`--mix`))` |

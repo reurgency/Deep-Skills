@@ -1,7 +1,7 @@
 ---
 name: deep-plan-review
 description: Independently review a finished plan with fresh, codebase-aware agents - catching misalignment with the user's taste/preferences/decisions and with codebase best-practices, patterns, duplicate or overlapping behavior, and conflicts. Use after /deep-plan and before /deep-implement, or whenever the user wants a plan reviewed. Triggers on /deep-plan-review and on requests to review/critique a plan. Replaces the long manual review pass after planning. Reviews the plan only - it does not implement.
-argument-hint: path to plan, or Enter for latest · --multi-agent · --max=<smartest|smarter|smart>
+argument-hint: path to plan, or Enter for latest · --multi-agent · --max=<smartest|smarter|smart> · --mix=<claude|gpt|grok|multi|off>
 ---
 
 # DeepPlanReview
@@ -48,6 +48,7 @@ Per the cross-assistant **Portability** rule, every flag is **natural-language-f
 
 - **Run a multi-agent review** (`--multi-agent` / `/multi-agent`) - say *"review it with multiple agents," "do the parallel review."* One fresh agent per review dimension (up to four), launched in parallel, then one synthesis pass that dedupes and ranks into a single list. Recommended for large or multi-phase plans. Mechanics, agent roster and each agent's model level: `references/multi-agent.md`.
 - **Choose the model level** (`--max=<smartest|smarter|smart>`) - say *"use the smartest models"* or *"keep it to smarter models"*. Sets the highest model level this skill's helper agents may use. If you don't choose, it uses your current model's level. Which model each helper gets is listed in references/model-map.md and this skill's agent table (`references/multi-agent.md`).
+- **Use another model family** (`--mix=<claude|gpt|grok|multi|off>`) - say *"mix in GPT," "have Grok do the reviews," "use all three model families,"* or *"don't mix."* Runs this review's helper agents (the review agents and the columbo check) on that family's models at the same level, through its command-line tool (which must be installed and logged in). Your session still runs the skill itself, including the synthesis. If the tool isn't available, the helpers use your current family and the report says so. The helpers' work (the plan, code excerpts) is sent to that vendor, and the run says so in one line before any helper starts. A repo can set a standing default in `.deep-skills/model-map.json`. Mechanics: `references/model-map.md` § Mix and `references/multi-agent.md` § Helper family.
 
 ## Workflow
 
@@ -60,7 +61,7 @@ If `--multi-agent` (or `/multi-agent`, or its natural-language form - see Flags)
 ### 3. Dispatch the review
 Brief each fresh agent with: the plan text, the two review lenses (`references/review-dimensions.md`), read access to the codebase, and pointers to the user's preference sources (the memory directory's `MEMORY.md` + `feedback_*` memories, root `CLAUDE.md`, and per-app `apps/*/CLAUDE.md` / `Claude.md`). End each brief with the model-report line (`references/model-map.md` § Host binding). **Do not** pass the planning transcript.
 
-- **Single-agent:** one `Agent` (type `Explore` for read-only sweeps; `general-purpose` if it must reason across both lenses) covers both lenses and returns findings in the format from `references/findings-format.md`. It runs on the review's `stage` tier (`stages.<max>.plan-review`, resolved per `references/model-map.md` + `references/model-map.json`); **pass that model explicitly even for `Explore`**, whose host default is a small model.
+- **Single-agent:** one `Agent` (type `Explore` for read-only sweeps; `general-purpose` if it must reason across both lenses) covers both lenses and returns findings in the format from `references/findings-format.md`. It runs on the review's `stage` tier (`stages.<max>.plan-review`, resolved per `references/model-map.md` + `references/model-map.json`); **pass that model explicitly even for `Explore`**, whose host default is a small model. On another model family it launches per `references/multi-agent.md` § Helper family (synthesis stays in this session).
 - **Multi-agent:** follow `references/multi-agent.md` - launch the dimension agents **in parallel (one message, multiple Agent calls)**, then run a synthesis pass to dedupe and rank.
 
 ### 4. Present findings

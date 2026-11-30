@@ -17,6 +17,8 @@ Each level in `rigor-map.json` carries:
 | `stages[].triage` | On `code-review`: `{"auto_accept_min": N}` → the conductor invokes `deep-code-review --triage --auto-accept-min=N`. Findings at/above severity `N` are auto-accepted; everything below is **auto-deferred** into the plan's Deferreds ledger and reported loudly in the run report - never auto-rejected. Blockers (9-10) auto-accept regardless. An option of the code-review stage, **not** a dispatch stage. |
 | `re_review_cap` | Max re-review rounds in the code-review → triage → bugfix loop. Absent when the level runs no code review. The loop's exit semantics per level live in `references/conductor.md` / `loop-and-budget.md`; the cap number lives only here in the map. |
 
+**Mix families follow phase slots, not executed stages.** `--mix`'s phase table and rotation (`references/model-map.md` § Mix) are laid over the six fixed slots - plan, plan-review, implement, code-review, bugfix, docs - so a stage a level skips (plan-review and docs at poc) keeps its slot, and the families of the stages that do run never shift (`references/conductor.md` § Mix resolution step 3).
+
 Severities are **numeric 1-10, canonical** (per deep-code-review's `references/findings-and-severity.md`); Blocker (9-10) / Major (7-8) / Minor (5-6) / Nit (1-4) are presentation vocabulary only. `auto_accept_min` is always the number, never a tier name.
 
 ## The four shipped levels - intent

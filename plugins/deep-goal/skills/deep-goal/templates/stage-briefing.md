@@ -6,7 +6,9 @@
                          (a Claude-Code-specific location optimization; the NAME is authoritative)
        {effort_name}   - the effort slug (artifacts home: .deep-skills/{effort_name}/)
        {stage_flags}   - this stage's arguments + flags from the resolved rigor map, ALWAYS
-                         ending with --max=<x> (the run's max from the pipeline.md header)
+                         ending with --mix=<family[,fallback]|off> (the stage's
+                         mix_resolved.forward value from the frozen map) then --max=<x> (the
+                         run's max from the pipeline.md header)
                          (conductor.md § Stage → invocation table)
        {stage_tier}    - the stage's level for this run's max: smartest | smarter | smart
                          (conductor.md § Model resolution; model-map.json stages.<max>.<stage>)
@@ -39,7 +41,7 @@ You are running **one stage** of an autonomous deep-* pipeline (conducted by dee
 
 - On Claude Code its SKILL.md is at `{skill_path}` - a location shortcut only; the skill is invoked **by name**, and its own SKILL.md (directive cards, workflow, guardrails, artifacts) defines everything you do. Read and follow it completely.
 - **Effort:** `{effort_name}` - all artifacts for this run live under `.deep-skills/{effort_name}/`. If your skill asks which effort/plan/findings to use, it is this one; never propose a different effort name.
-- **Model:** you were launched for **`{stage_tier}`** (planned model `{stage_model}`). Your skill's run-report header records your own model as your system context gives it, never this planned ID; helper agents resolve from `--max` via your skill's own agent table over **this run's frozen model map, `{model_map_path}`** - use it in place of the shipped `references/model-map.json` and any `.deep-skills/model-map.json` (`references/model-map.md` § Repo override, resolved-map snapshot exception); it was validated at launch, so do not re-read, re-merge or re-validate those, and never refuse over them. If that file is missing or unreadable, stop and report the missing path - through your skill's blocker report where it defines one, otherwise in your final message. Never fall back to the shipped map or the override. The rest of `references/model-map.md` applies as usual; set each helper's model explicitly.
+- **Model:** you were launched for **`{stage_tier}`** (planned model `{stage_model}`). Your skill's run-report header records your own model as your system context gives it, never this planned ID; helper agents resolve from `--max` via your skill's own agent table over **this run's frozen model map, `{model_map_path}`** - use it in place of the shipped `references/model-map.json` and any `.deep-skills/model-map.json` (`references/model-map.md` § Repo override, resolved-map snapshot exception); it was validated at launch, so do not re-read, re-merge or re-validate those, and never refuse over them. If that file is missing or unreadable, stop and report the missing path - through your skill's blocker report where it defines one, otherwise in your final message. Never fall back to the shipped map or the override. The rest of `references/model-map.md` applies as usual; set each helper's model explicitly. Helpers you launch may run on another family via `scripts/mix-launch.py`, as the `--mix` value above says; follow `references/model-map.md` § Mix and your skill's launch-site rule, passing `--snapshot {model_map_path}` (never `--override`) to every `mix-launch.py resolve` - you yourself stay on this model whatever `--mix` says.
 - **Working tree:** {worktree_path}
 
 Pipeline rules - these bind you on top of the skill's own guardrails, never instead of them:

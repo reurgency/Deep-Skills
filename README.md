@@ -74,6 +74,22 @@ What each skill does with no argument, plus the flags it accepts at invocation.
 | | `--refresh` | Re-resolve anchors + diff the file-set, then regenerate only the stale/new subsystems (no git required). |
 | | `--max=<level>` | Accepted for consistency; mapping and anchor-checking run on Sonnet 5.5 at every level unless a repo override (`.deep-skills/model-map.json`) moves them. |
 
+### Mix in another model family (`--mix`)
+
+Every skill accepts `--mix=<claude|gpt|grok|multi|off>` — or say *"mix in GPT"*, *"have Grok do the reviews"*, *"use all three model families"*. The skill's **helper agents** then run on another vendor's models, at the same level, through that vendor's command-line program. Your own session (the planning conversation, synthesis, the stage lead) stays on your current model. A reviewer from another vendor shares fewer blind spots with the author.
+
+| Level | Claude | GPT (via `codex`) | Grok (via `grok`) |
+|---|---|---|---|
+| **smartest** | Fable 5.2 (then Fable 5) | GPT-6.2 Astra (then GPT-6 Astra, GPT-5.6 Sol) | Grok 4.7 |
+| **smarter** | Opus 5.5 (then Opus 5) | GPT-6.2 Sol (then GPT-6 Sol, GPT-5.6 Terra) | Grok 4.7 |
+| **smart** | Sonnet 5.5 (then Sonnet 5) | GPT-6.2 Terra (then GPT-6.1 Terra) | Grok 4.7 |
+
+- **Off unless you ask.** A repo can set a standing default with `{"mix":{"default":"gpt"}}` in `.deep-skills/model-map.json`; the flag always wins.
+- **Needs** a shell, Python 3, and the other vendor's CLI installed and logged in (`codex`, `claude` or `grok`). Missing → the helpers run on your own family, with one warning.
+- **Your code goes to that vendor.** Every mixed run says so in one line before any helper starts.
+- **Newest model first.** Each list starts with the newest model of its line your account has (`latest`), never below the pinned model shown. This applies with or without `--mix`, so a Codex user may get a newer GPT model than 0.3.0 used.
+- **Grok and every Windows path are untested** so far. Details: [`plugins/deep-skills/HOSTS.md`](plugins/deep-skills/HOSTS.md) § Model mix.
+
 ### In-session commands
 
 Say these any time *while a skill is running*; it services the command and returns to where it was. `/deep-implement` and `/deep-docs` have none.
@@ -116,15 +132,16 @@ A single `--rigor=<yolo|poc|mvp|prod>` dial selects — from data, repo-overrida
 | *(goal argument)* | *"run deep-goal on \<feature\>"* | The feature/goal to take through the pipeline. |
 | `--rigor=<level>` | *"at mvp rigor"*, *"yolo it"* | Pick the rigor level; omitted → asked before launch, together with `--max` if that's missing too (recommends mvp). |
 | `--max=<smartest\|smarter\|smart>` | *"use the smartest models"*, *"keep it to smarter models"* | Highest model level any stage may use. With smartest: planning, plan review and code review on Fable 5.2, building and bug fixing on Opus 5.5, docs on Sonnet 5.5. Omitted → asked (recommends your current model's level). |
+| `--mix=<claude\|gpt\|grok\|multi\|off>` | *"mix in GPT"*, *"use all three model families"* | Run some stages' helpers on another model family. `--mix=gpt` in a Claude session: plan review, code review and docs use GPT helpers. `multi` rotates three families over the six stages. Both reviews always run on a different family than the stage they review. Off unless you ask. |
 | `--from-plan[=<path>]` | *"continue from my plan"* | Adopt a plan you already made with `/deep-plan` instead of planning again; the run starts at plan review (mvp/prod) or implement (yolo/poc). An interactive `/deep-plan` offers this hand-off when deep-goal is installed. |
 | `--dry-run` | *"preview the run"* | Print the resolved pipeline, the model each stage would run on, and cost bands, then stop — dispatches nothing, needs no deep-skills install. |
 | `--budget=<band>` | *"cap spend at ~500k tokens"* | Soft token ceiling checked between stages; crossing pauses + notifies; re-invoke to resume. |
 | `--gate=<stage>` | *"pause before implement"* | Human checkpoint before a named stage, even in an autonomous run (repeatable; survives resume). |
 | `--worktree` | *"build in a worktree"* | One conductor-owned worktree for all post-planning stages; the run report ends with merge instructions. |
 
-Before anything runs, deep-goal shows a **launch card** — goal, effort name, rigor, model level, the model for each stage — and at mvp/prod waits for *Launch* (nothing is written if you cancel). Model details: [`plugins/deep-goal/README.md`](plugins/deep-goal/README.md).
+Before anything runs, deep-goal shows a **launch card** — goal, effort name, rigor, model level, the model for each stage, and which family runs each stage's helpers — and at mvp/prod waits for *Launch* (nothing is written if you cancel). Model details: [`plugins/deep-goal/README.md`](plugins/deep-goal/README.md).
 
-Requires **deep-skills ≥ 0.3.0** installed alongside (verified at launch). deep-goal ships free in the same marketplace — install it with `/plugin install deep-goal@reurgency` (after `/plugin marketplace add reurgency/marketplace`). Training page: [`docs/Training/deep-goal.md`](docs/Training/deep-goal.md).
+Requires **deep-skills ≥ 0.4.0** installed alongside (verified at launch). deep-goal ships free in the same marketplace — install it with `/plugin install deep-goal@reurgency` (after `/plugin marketplace add reurgency/marketplace`). Training page: [`docs/Training/deep-goal.md`](docs/Training/deep-goal.md).
 
 ## Learn the skills
 
@@ -182,7 +199,7 @@ Deep-Skills/
 │   │                               #   self-locating loader resolves it on every host
 │   └── deep-goal/                  # OPTIONAL ADD-ON — the pipeline conductor
 │       ├── HOSTS.md                #   (own plugin, own manifests, own HOSTS.md;
-│       └── skills/deep-goal/       #    requires deep-skills ≥ 0.3.0, never vice versa)
+│       └── skills/deep-goal/       #    requires deep-skills ≥ 0.4.0, never vice versa)
 ├── docs/
 │   └── roadmap/                    # self-learning directive-loop design notes
 └── README.md
