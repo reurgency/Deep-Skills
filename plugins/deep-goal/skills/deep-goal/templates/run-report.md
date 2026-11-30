@@ -85,7 +85,7 @@ Heuristic bands per `rigor-levels.md` § Cost bands, refined by observed usage w
 
 | Stage | Model (actually ran) | Helper family | Helper model | Spend (est) |
 |---|---|---|---|---|
-| <stage> | <tier: model-id[ (fallback from model-id)] \| your session: model-id (inline) \| adopted - not run> | <Family[ (fallback from family: reason)] \| base \| -> | <tier: model-id via cli[ (latest:line)][ (pinned - codex reports no model)] \| -> | ~<N>k[ + external <tokens>k (<usd>) \| + external not counted] |
+| <stage> | <tier: model-id[ (fallback from model-id)] \| your session: model-id (inline) \| adopted - not run> | <Family[ (fallback from family: reason)] \| base \| -> | <tier: model-id via cli[ (latest:line)][ (pinned - codex reports no model)] \| -> | ~<N>k[ + external <tokens>k (<usd>) \| + external not counted][ + prior attempt (no-go) <its spend>] |
 | **Total** | | | | **~<N>k tokens**< (incl. external <tokens>k; <usd> displayed, not summed)> |
 
 <!-- Mix notes (omit when mix was off), one plain line each, from mix_resolved.notes and the

@@ -46,7 +46,7 @@ Supplies the effort name at invocation, so the plan lands at `.deep-skills/<slug
 
 End with a compact summary the caller (human or script) can consume in one glance: the effort name, the plan path, single- vs multi-phase, the **number of Assumption rows** (with a pointer to the section - they are the run's audit trail), whether a columbo pass ran, and the usual hand-off pointers (`/deep-plan-review`, `/deep-implement`). Notify per `references/host-affordances.md` § Notifications only as an autonomous-run completion signal - never mid-run.
 
-**A no-go run closes differently:** no plan was written, so the summary is the effort name, `no-go` with the one-line verdict, the no-go.md path (beside the plan path - default `.deep-skills/<effort>/01-Plan/no-go.md`), and how to overrule it (edit its line to `Override: proceed` and re-run, or re-run with `--skip-worth-check`). Same notification rule.
+**A no-go run closes differently:** no plan was written, so the summary is the effort name, `no-go` with the one-line verdict, the no-go.md path (beside the plan path - default `.deep-skills/<effort>/01-Plan/no-go.md`), and how to overrule it (edit its line to `Override: proceed` and re-run, or re-run with `--skip-worth-check`). The header facts plan.md would have carried (Base · Max · Helpers on · Models · External spend) go in the no-go.md header instead (SKILL.md step 3). Same notification rule.
 
 ## Guardrails (unchanged, restated)
 
