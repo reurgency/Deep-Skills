@@ -13,14 +13,14 @@ Launch the dimension agents **in parallel** - one message, multiple `Agent` tool
 | **codebase-duplication** | Lens B #3-#5: duplicate behavior, overlapping behavior, conflicts. Heavy codebase exploration; name existing implementations with paths. | one down |
 | **patterns-and-practices** | Lens B #1-#2: best-practices, conventions, off-pattern approaches vs how the repo already does similar things. | one down |
 | **user-alignment** | Lens A: choice, taste, style, knowledge fit, coherence - against memory/`feedback_*`/CLAUDE.md and the plan. | stage |
-| **coherence-conflicts** | Internal consistency: the plan contradicting itself, its stated goals, or earlier decisions; ordering/dependency conflicts across phases. | one down |
+| **coherence-conflicts** | Internal consistency: the plan contradicting itself, its stated goals, or earlier decisions; ordering/dependency conflicts across phases. Also Lens B #7: verifiability & activation (Empirical check, Activation) - see the scaling rule below. | one down |
 | *synthesis (only when delegated to an agent)* | See § Synthesis. | stage |
 
 **Why user-alignment stays on the stage tier:** it is the one dimension that judges taste and intent against the user's recorded preferences - the judgment the review exists for. The other three are codebase sweeps and internal-consistency checks, where one tier down is enough.
 
 Use the `Explore` agent type for the codebase-heavy dimensions; `general-purpose` for user-alignment and coherence if they need to reason. **Pass the tier's model explicitly on every launch, including `Explore`** - a built-in agent type that carries its own default model (Claude Code's `Explore` defaults to a small model) must still run on the resolved model (`references/model-map.md` § Binding rules). Each returns findings in `findings-format.md` shape.
 
-Scale sensibly: a small plan may only warrant two agents (codebase-duplication + user-alignment); a large multi-phase plan warrants all four. Don't spawn agents with nothing to chew on.
+Scale sensibly: a small plan may only warrant two agents (codebase-duplication + user-alignment); a large multi-phase plan warrants all four. **Lens B #7 is never scaled out:** whichever agents run, it goes to coherence-conflicts when that agent runs, else to user-alignment. Don't spawn agents with nothing to chew on.
 
 ## Synthesis
 

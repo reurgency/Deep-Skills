@@ -42,6 +42,7 @@ What each skill does with no argument, plus the flags it accepts at invocation.
 | | `--columbo` | *"Include a columbo pass"* — self-run the `/columbo` completeness check at the end and fix what it surfaces (meaningful primarily with `--autonomous`). |
 | | `--effort=<slug>` | *"Call the effort X"* — name the effort dir up front, skipping propose-and-confirm. Absent, an autonomous run derives the slug itself and states it, never asks. |
 | | `--rounds=<n>` | *"Three rounds of questions"* — interactive sessions only: skip the cadence question and run exactly n front-loaded question rounds (ignored under `--autonomous`). |
+| | `--skip-worth-check` | *"Plan it anyway"* — skip the worth-doing check that ends exploration (which can otherwise stop with an evidence-backed `01-Plan/no-go.md` instead of a plan). To overrule a no-go already written, set its `Override:` line to `proceed` and re-run. |
 | | `--max=<level>` | *"Use the smartest models"* — the highest model level (smartest / smarter / smart) the planning helpers may use (exploration, `/breakout`, columbo). Default: your current model's level. The planning conversation itself always runs on your current model. |
 | `/deep-plan-review` |  | Reviews the most recent plan (`.deep-skills/*/01-Plan/plan.md`); or pass an explicit plan path. |
 | | `--multi-agent` | Parallel review — one fresh agent per dimension, then a synthesis pass. |

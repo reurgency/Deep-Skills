@@ -35,7 +35,7 @@ A missing native command never blocks the mode; degrade to plain git (see `refer
 After each phase, append to the plan's **Phase Summaries** appendix:
 - phase title + status (done / blocked),
 - files created/modified,
-- validation verdict,
+- validation verdict (and, on the phase that runs it, the `Empirical check:` line - `references/validation.md`),
 - notable decisions,
 - anything the next phase needs.
 
@@ -45,6 +45,8 @@ At run completion (and incrementally if useful), write a work summary to `.deep-
 - a header line `Base: <session model id> · Max: <smartest | smarter | smart> · Models: phase agents <model id>` (note any access fallback as `<id> (fallback from <id>)`, naming the phase it happened in),
 - what was built, at the effort level (the per-phase detail stays in the plan's Phase Summaries - this does not replace them),
 - the plan's acceptance/validation criteria **checked off** (or your own checklist if the plan lacks them),
+- the **Empirical check** result, copied from the Phase Summary that recorded it (`verified - <observation>` | `unverified - <reason>` | `none - <reason>`),
+- **Going live** - the plan's **Activation** section carried forward verbatim: after the user merges, these are the go-live steps and the prove-it-live check to run. This skill never merges or performs them; omit when the plan has no Activation section,
 - open deferreds / known gaps.
 
 Create `00-Manifest/manifest.md` if absent and update the Implementation stage's status line. When working in a worktree, this artifact follows the worktree documentation rule above: it goes to the **source branch root**.

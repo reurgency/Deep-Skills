@@ -62,6 +62,14 @@ Launch up to **3 `Explore` agents in parallel** to find reusable patterns/utilit
 integration points, data models, and the files that will be touched. **Reuse before
 inventing** — name existing functions with their paths. **No edits in this phase.**
 
+When the plan hinges on an empirical question (is it slow? does the data look like we
+assume?), run a read-only **probe** — a query, a timing, a data sample, an existing test — and
+record it as a **Measured:** line in Context. Probes never mutate data, edit source, or read
+secrets. Explore ends with the **worth-doing check**: **go** (one line, move on), **concern**
+(ask the user; autonomous records an Assumption + Risk and continues), or **no-go** — the
+premise is demonstrably false — which writes `01-Plan/no-go.md` instead of a plan. To plan
+anyway, set its `Override:` line to `proceed` and re-run (or pass `--skip-worth-check`).
+
 > **Why:** every question you can answer from exploration is a question you shouldn't ask the
 > user. Exploration is what makes your questions sharp.
 
@@ -97,7 +105,13 @@ Honor any, all, or none — repeatably (two gap rounds is fine). Only write when
 Write to `01-Plan/plan.md` using `templates/plan-template.md`. On first write to the effort
 dir, create `00-Manifest/manifest.md` if absent. Include:
 
-- Self-contained **Context / Approach / Steps / Files / Verification**.
+- Self-contained **Context / Approach / Steps / Files / Verification** — Verification names
+  one **Empirical check** that proves the core claim by running something real ("tests pass"
+  does not count; `none - <reason>` only for refactors/docs).
+- A **Rejected approaches** ledger (What · Why rejected · Reconsider if) — omit if none.
+- An **Activation** section — how the change goes live after merge and the **prove-it-live
+  check**; jobs, handlers, and backfills that mutate a live store name their dark-launch flag +
+  dry-run (framework-run schema migrations are exempt but state their rollback).
 - Reused functions/utilities referenced **with their paths**.
 - A **Deferreds** ledger (see Module 7).
 - **State / Data-Flow Contract** — one row per piece of state read/written (see Module 8).
@@ -153,6 +167,7 @@ Every flag is **natural-language-first** — say the plain-language form on any 
 | `--columbo` | *"include a columbo pass"* | Self-runs the `/columbo` completeness check at the end and fixes what it surfaces — the unattended counterpart of Module 9's offer. Meaningful primarily with `--autonomous`. |
 | `--effort=<slug>` | *"call the effort auth-refresh"* | Names the effort dir up front, skipping propose-and-confirm — handy for scripted or unattended invocations. Absent, an autonomous run derives the slug itself and **states** it, never asks. |
 | `--rounds=<n>` | *"three rounds of questions"* | Interactive sessions only: skip the cadence question and run exactly *n* front-loaded question rounds, then proceed (gap rounds still available on request). Ignored under `--autonomous`. |
+| `--skip-worth-check` | *"plan it anyway"* | Skips the worth-doing check at the end of Explore — no verdict, no `no-go.md`. To overrule a no-go already on file, set its `Override:` line to `proceed` instead. |
 | `--confirmed` | *"the goal is already confirmed"* | For orchestrators (deep-goal passes it) that already confirmed the goal with you: skips the restate question and the deep-goal hand-off offer. Framing (scope, non-goals) still runs. |
 | `--max=<smartest\|smarter\|smart>` | *"use the smartest models"*, *"keep it to smarter models"* | The highest model level the planning helpers use — exploration, `/breakout`, columbo (smartest: Fable 5.2 · smarter: Opus 5.5 · smart: Sonnet 5.5). Default: your current model's level. The planning conversation itself always runs on your current model. |
 

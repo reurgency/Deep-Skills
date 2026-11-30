@@ -77,8 +77,9 @@ deliberately not an LLM job. Discover commands from the host project — **never
 
 ### Module 4 — Match situational checks
 Match the diff against the **situational-check catalog**
-(`references/situational/index.md`) — surface-specific bug hunts (file uploads, payments,
-migrations, …) whose bodies load **only when the diff matches their trigger**. Append each
+(`references/situational/index.md`) — surface-specific bug hunts (authored today:
+`file-upload-pipeline` and `live-data-mutation` — migrations, backfills, and bulk writes, incl.
+the dark-launch + dry-run rule) whose bodies load **only when the diff matches their trigger**. Append each
 matched body to the brief of the lens it attaches to (no new agents). **Disclose which checks
 fired** in the report header's *Situational checks* line.
 

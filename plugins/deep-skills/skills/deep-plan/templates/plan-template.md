@@ -7,6 +7,8 @@
 
 Why this change is being made - the problem or need, what prompted it, and the intended outcome. Self-contained: a fresh agent reads only this doc + the repo.
 
+**Measured:** <fact> - `<command that produced it>` → <result>. One line per empirical probe run during exploration (SKILL.md step 3); omit when none ran.
+
 ## Constraints
 
 Performance, compatibility, security, scope, deadline, platform constraints that the design must honor. (Populated by `/constraints`; omit the section if none.)
@@ -21,7 +23,15 @@ One row per planning question the session answered **itself** instead of asking 
 
 ## Approach
 
-The recommended approach in a few sentences. Note any rejected alternative and why, briefly. Name existing functions/utilities/patterns to reuse, with their paths.
+The recommended approach in a few sentences. Record each rejected alternative in **Rejected approaches** below. Name existing functions/utilities/patterns to reuse, with their paths.
+
+## Rejected approaches  <!-- omit if none were considered and rejected -->
+
+Alternatives weighed and not taken - never dropped into prose, so they aren't retried blind. One entry each:
+
+- **What:** <the alternative, one line>
+  **Why rejected:** <the evidence or trade-off that ruled it out>
+  **Reconsider if:** <the condition that would make it the better choice>
 
 ## Steps  <!-- single-phase plans -->
 
@@ -51,6 +61,8 @@ Files to create/modify. For a pattern repeated across many files, describe the p
 
 How to prove the change works end-to-end: run the app, MCP tools, tests, observable behavior. State what "done" looks like.
 
+**Empirical check (required):** <the one check that proves the core claim by RUNNING something against reality - a probe, a real-data run, a measurement, driving the actual surface> → expected: <the observation that confirms it> · run after: <Phase N - the phase that completes the claim; multi-phase only, default the last>. "Tests pass" does not qualify. The check never mutates shared or live data or state - if proving the claim would need a live write, name the check's dry-run form instead. Use `none - <reason>` only for a change with no observable runtime claim (pure refactor, docs).
+
 ### Interaction & re-entry  <!-- include ONLY if the feature adds a user-triggered action/submit/navigation or a stateful/resumable flow; omit otherwise -->
 
 For features that add a user-triggered action (button/submit/navigation) or a stateful flow a user can abandon and restart, the plan must **specify**, not leave implicit:
@@ -60,9 +72,18 @@ For features that add a user-triggered action (button/submit/navigation) or a st
 - **Navigation fallback** - every introduced route resolves, and a `**`/wildcard fallback exists so an unmatched URL degrades gracefully instead of hard-crashing.
 - **Re-entry story** - start → abandon → restart: are stale artifacts from a prior run detected and reconciled, does re-entry signal "a prior run exists" (resume/overwrite/fresh), and is a re-run idempotent (no duplicated side effects)?
 
+## Activation
+
+How the change goes live **after merge** - planned now, not discovered later:
+
+- **Go-live steps:** <restart X | watch reload | client / MCP reconnect | migration on boot | deploy step | `none - takes effect on merge`>
+- **Prove-it-live check:** <the observation or before/after measurement that confirms it is actually live, not merely merged>
+
+A plan whose job, handler, or backfill mutates a live store names its **dark-launch flag** (off by default) and the **dry-run** that logs what it would change - reading that dry-run's output on real data is the go/no-go for enabling it. Schema migrations run by the framework's migrate step are exempt from the flag + dry-run rule, but still state their rollback (a working down, or the backup / expand-contract path).
+
 ## Risks
 
-Material risks and their mitigations/fallbacks. (Populated by `/risks`; omit if none.)
+Material risks and their mitigations/fallbacks. (Populated by `/risks`; omit if none.) Also lands here: a worth-doing **concern** or an **overridden no-go** verdict (SKILL.md step 3), and - in interactive sessions - any unmeasured premise the plan depends on.
 
 ## Deferreds
 

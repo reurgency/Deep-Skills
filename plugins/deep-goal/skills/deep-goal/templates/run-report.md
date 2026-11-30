@@ -1,8 +1,9 @@
 <!-- deep-goal final run report - a FILL-IN template, written by the CONDUCTOR ONLY to
      `.deep-skills/<effort>/00-Manifest/run-report.md` at run completion, and delivered whole as the
      closing message (references/resume-and-report.md § 2 - the completion sequence and the
-     per-section sources of truth). Assemble from artifacts only: pipeline.md, plan.md § Assumptions,
-     findings.json, and the code tree - never from subagent narratives. Core skills treat this file
+     per-section sources of truth). Assemble from artifacts only: pipeline.md, plan.md (§ Assumptions,
+     § Rejected approaches, § Activation), 03-Implementation/summary.md, findings.json, and the code
+     tree - never from subagent narratives. Core skills treat this file
      as opaque (artifact-structure.md § Add-on extensions). Dates in absolute form (YYYY-MM-DD).
      Sections marked "omit when…" are dropped, not left as empty shells. -->
 
@@ -22,6 +23,10 @@ One row per dispatch record, in run order (loop rounds included). Commits are re
 | 1 | plan | <complete \| complete (adopted)> | [plan.md](../01-Plan/plan.md) | - | ~<N>k \| 0 (adopted) |
 | 2 | <stage> | <status> | [<artifact>](<canonical path>) | <shas \| -> | ~<N>k |
 
+## Empirical check
+
+**Result:** <verified - <observation> | unverified - <reason> | none - <reason> | not recorded> - the plan's Empirical check as the implement stage ran it ([`03-Implementation/summary.md`](../03-Implementation/summary.md)). *Unverified* means it could not run in this environment - nothing proved the core claim against reality yet.
+
 ## Assumptions (from the plan - verbatim)
 
 Every decision the autonomous planner made **alone**, reproduced verbatim from [`01-Plan/plan.md` § Assumptions](../01-Plan/plan.md) - the unattended run's audit trail (this report is the ledger's canonical reader). Read each row: this is what nobody was asked.
@@ -34,6 +39,14 @@ Every decision the autonomous planner made **alone**, reproduced verbatim from [
 | # | Question | Chosen answer | Why |
 |---|---|---|---|
 | 1 | <verbatim from the plan> | <verbatim> | <verbatim> |
+
+## Rejected approaches (from the plan - verbatim)  <!-- omit when the plan has none -->
+
+Alternatives the plan weighed and did not take, reproduced verbatim from [`01-Plan/plan.md` § Rejected approaches](../01-Plan/plan.md).
+
+- **What:** <verbatim>
+  **Why rejected:** <verbatim>
+  **Reconsider if:** <verbatim>
 
 ## Findings not fixed
 
@@ -80,10 +93,17 @@ Heuristic bands per `rigor-levels.md` § Cost bands, refined by observed usage w
 
 <!-- --budget runs append: ceiling ~<band>; Budget events reproduced from pipeline.md. -->
 
+## Going live  <!-- omit when the plan has no Activation section -->
+
+Merged is not live. After you merge, these steps make the change live, and the prove-it-live check confirms it - reproduced verbatim from [`01-Plan/plan.md` § Activation](../01-Plan/plan.md). The conductor never merges or performs them.
+
+<verbatim Activation section from the plan>
+
 ## Worktree  <!-- omit when no --worktree; REQUIRED whenever one was created -->
 
 All code work for this run lives in **`<absolute path>`** on branch **`deep-goal/<effort>`** - nothing has touched your checkout. To land it:
 
 1. Review: `git log <base-branch>..deep-goal/<effort>` (and diff at leisure).
 2. Merge: `git merge deep-goal/<effort>` from `<base-branch>` - or push the branch and open a PR.
-3. Clean up: `git worktree remove <absolute path>` (the conductor never deletes it for you).
+3. Go live: follow **Going live** above and run its prove-it-live check.
+4. Clean up: `git worktree remove <absolute path>` (the conductor never deletes it for you).

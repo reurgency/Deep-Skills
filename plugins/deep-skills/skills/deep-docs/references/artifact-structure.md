@@ -23,6 +23,7 @@ All deep-* skills read and write their **artifacts** under the host project's `.
 Canonical file names per stage:
 
 - `01-Plan/plan.md` - the plan document (deep-plan).
+- `01-Plan/no-go.md` - deep-plan's worth-doing exit: written **instead of** plan.md when the check finds the premise false (autonomous) or the user chooses stop (interactive). Its `Override:` line (`none` | `proceed` | `consumed <date>`) is set to `proceed` by a human, which makes the next deep-plan run plan anyway; deep-plan rewrites it to `consumed` once that plan.md is written. Under an explicit plan-path override, no-go.md sits beside that path.
 - `02-Plan-Review/review.md` - the full review report (deep-plan-review).
 - `03-Implementation/summary.md` - work summary + acceptance check-off (deep-implement).
 - `04-Code-Review/report.md`, `findings.json`, `certificate.md` - code review artifacts (deep-code-review).
@@ -42,7 +43,7 @@ One status line per stage, each linking to that stage's artifacts:
 
 | Stage | Status | Artifact |
 |---|---|---|
-| 01 Plan | <pending | in progress | complete> | [plan.md](../01-Plan/plan.md) |
+| 01 Plan | <pending | in progress | complete | no-go> | [plan.md](../01-Plan/plan.md) (or [no-go.md](../01-Plan/no-go.md) when `no-go`) |
 | 02 Plan Review | <pending | in progress | complete> | [review.md](../02-Plan-Review/review.md) |
 | 03 Implementation | <pending | in progress | complete> | [summary.md](../03-Implementation/summary.md) |
 | 04 Code Review | <pending | in progress | complete> | [report.md](../04-Code-Review/report.md) |

@@ -67,7 +67,9 @@ The reviewer hunts on exactly two lenses (`references/review-dimensions.md`):
 1. **User alignment** — does the plan match the user's taste, preferences, and recorded
    decisions?
 2. **Codebase alignment** — does it match best-practices and existing patterns? Does it
-   duplicate or overlap existing behavior? Does it conflict with what's there?
+   duplicate or overlap existing behavior? Does it conflict with what's there? Can its core
+   claim be proven — a behavioral change with no **Empirical check** (or only "tests pass") is
+   a Major; a runtime change with no **Activation** section is a Minor.
 
 ### Module 4 — Dispatch the review (briefing discipline)
 Brief each fresh agent with: the **plan text**, the **two lenses**, **read access to the

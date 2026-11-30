@@ -42,6 +42,7 @@ What already existed at each canonical path when THIS run launched - advance tes
 | Canonical artifact | At launch | Baseline detail |
 |---|---|---|
 | 01-Plan/plan.md | <absent \| present> | <- \| mtime> |
+| 01-Plan/no-go.md | <absent \| present> | <- \| mtime · Override line (`none` \| `proceed` \| `consumed <date>`)> |
 | 02-Plan-Review/review.md | <absent \| present> | <- \| mtime> |
 | 03-Implementation/summary.md | <absent \| present> | <- \| mtime> |
 | 04-Code-Review/findings.json | <absent \| present> | <- \| max CR id · count · `reviewed` · findings/cert mtimes> |
@@ -58,7 +59,7 @@ One record per dispatch, in order. **Status:** `pending` → `in-flight` → `co
 | 1 | plan | <pending \| complete (adopted: Started = Finished = launch; Advance test `adopted - <path> @ <mtime>`; Spend 0; Notes `adopted (--from-plan)`)> | - | - | - | - | - |
 | 2 | <stage> | pending | - | - | - | - | - |
 
-- **Advance test** - the conductor's own verification result, e.g. `pass - 01-Plan/plan.md exists`, `pass - summary.md + manifest "03 Implementation: complete"`, `fail - findings.json has open statuses`, `skipped - zero accepted-and-unfixed findings, nothing to fix` (empty-set short-circuit, `references/loop-and-budget.md` § 1.5). Per-stage checks: `references/conductor.md` § 4.
+- **Advance test** - the conductor's own verification result, e.g. `pass - 01-Plan/plan.md exists`, `pass - summary.md + manifest "03 Implementation: complete"`, `fail - findings.json has open statuses`, `fail - no-go: 01-Plan/no-go.md, no plan.md` (halted - `references/conductor.md` § 5), `skipped - zero accepted-and-unfixed findings, nothing to fix` (empty-set short-circuit, `references/loop-and-budget.md` § 1.5). Per-stage checks: `references/conductor.md` § 4.
 - **Spend (est)** - heuristic band per `references/rigor-levels.md` § Cost bands (refined by observed usage where the host surfaces it); always an estimate, never presented as measured.
 - **Notes** - short facts a resume or report needs: assumption-row count, phases committed, blocked clusters, blocker-report path, re-dispatch note.
 

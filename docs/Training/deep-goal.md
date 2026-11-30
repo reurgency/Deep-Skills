@@ -211,7 +211,9 @@ convergence failure. (`references/loop-and-budget.md`.)
 Classified by **where in the spine it happened**: upstream blockers poison everything after
 them; tail blockers are self-contained.
 
-- **HALT + notify (spine):** plan-review Blocker verdict; implement phase blocked at the fix
+- **HALT + notify (spine):** a plan **no-go** (deep-plan's worth-doing check wrote
+  `01-Plan/no-go.md` and no plan — resumes only after you set its `Override:` line to
+  `proceed`); plan-review Blocker verdict; implement phase blocked at the fix
   cap. Downstream stages would review rubble — the halted `pipeline.md` is the resume point.
 - **CONTINUE + record (tail):** an unproven bugfix cluster (clusters are independent); docs
   anchor drift (a docs-only failure). The run finishes and the report lists them loudly.
@@ -241,9 +243,11 @@ Re-invocation with an existing `pipeline.md` announces prior state and asks **re
 non-`complete` record: finished-but-unrecorded stages are recognized and skipped (idempotency);
 died-mid-flight stages are re-dispatched once on the core skill's own internal resume. At
 completion the conductor writes **`00-Manifest/run-report.md`** — the accountability artifact:
-at yolo/poc nobody was watching, so every Assumption (verbatim), every auto-deferred finding
-(with severity), every blocker (with path), spend by stage, and the worktree hand-off surface
-here or nowhere. Read it end-to-end after every autonomous run.
+at yolo/poc nobody was watching, so every Assumption (verbatim), the plan's Rejected
+approaches, the Empirical check result (verified / unverified / none), every auto-deferred
+finding (with severity), every blocker (with path), spend by stage, the **Going live** steps
+(the plan's Activation: how to make it live after merge + the prove-it-live check), and the
+worktree hand-off surface here or nowhere. Read it end-to-end after every autonomous run.
 
 ---
 

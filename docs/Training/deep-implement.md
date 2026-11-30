@@ -82,6 +82,9 @@ commands. Then typecheck changed apps, run relevant tests both targeted and as a
 suite run, and run any conditional checks your CLAUDE.md requires for the paths the phase
 touched (e.g. "run snapshot test X after editing Y"). **Block only on *new*
 failures in changed files / their imports** — pre-existing unrelated failures don't gate you.
+On the phase that completes the core claim, run the plan's **Empirical check** and record
+what you observed: a failed check blocks; one that can't run here is recorded **unverified**
+with the reason — never silently passed.
 
 ### Module 6 — The bounded fix loop
 If validation fails, the phase agent fixes and re-validates. **Cap: 2 attempts.** If still
@@ -102,7 +105,9 @@ document** — `03-Implementation/summary.md` does not replace them.
 
 ### Module 9 — Finish
 Write/update `.deep-skills/<effort>/03-Implementation/summary.md` — check off the plan's
-acceptance/validation criteria there; create the manifest if absent and update the
+acceptance/validation criteria there, record the Empirical check result, and carry the plan's
+**Activation** forward as **Going live** — the steps and prove-it-live check for after the
+user merges (deep-implement never merges); create the manifest if absent and update the
 Implementation stage status. **Reconcile the Deferreds ledger** (addressed vs still open) and
 report it. In autonomous mode, **notify** on full-run completion. The plan doc stays the
 durable record. Hand off to [`/deep-code-review`](deep-code-review.md).
